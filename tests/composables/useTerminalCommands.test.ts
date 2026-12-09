@@ -1,0 +1,67 @@
+import { describe, expect, it, vi } from 'vitest'
+import {
+  autocompleteTerminalInput,
+  executeTerminalInput,
+} from '~/composables/terminal/useTerminalCommands'
+import type { TerminalActionHandlers } from '~~/shared/types/workbench'
+
+function createMockHandlers(overrides: Partial<TerminalActionHandlers> = {}): TerminalActionHandlers {
+  return {
+    onInspectProject: vi.fn((slug: string) => slug === 'dynamic-form-ecosystem'),
+    onGotoProject: vi.fn((slug: string) => slug === 'dynamic-form-ecosystem'),
+    onFilterStack: vi.fn((query: string) =>
+      query === 'vue'
+        ? { matched: true, label: 'Vue.js' }
+        : { matched: false, label: query },
+    ),
+    onResetFilter: vi.fn(),
+    onNavigateSection: vi.fn(),
+    onCopyEmail: vi.fn(async () => true),
+    ...overrides,
+  }
+}
+
+describe('useTerminalCommands', () => {
+  it('autocompletes top-level commands and Rizki Mufid CV project/layer arguments', () => {
+    expect(autocompleteTerminalInput('who')).toBe('whoami')
+    expect(autocompleteTerminalInput('inspect dyn')).toBe('inspect dynamic-form-ecosystem')
+    expect(autocompleteTerminalInput('stack front')).toBe('stack frontend')
+    expect(autocompleteTerminalInput('filter mic')).toBe('filter micro-frontend')
+  })
+
+  it('executes whoami, projects, and stack commands accurately', async () => {
+    const handlers = createMockHandlers()
+
+    const whoamiRes = await executeTerminalInput('whoami', handlers)
+    expect(whoamiRes.lines[0]?.text).toContain('Rizki Mufid')
+
+    const projectsRes = await executeTerminalInput('projects', handlers)
+    expect(projectsRes.lines.some(line => line.text.includes('dynamic-form-ecosystem'))).toBe(true)
+
+    const frontendStackRes = await executeTerminalInput('stack frontend', handlers)
+    expect(frontendStackRes.lines[0]?.text).toContain('FRONTEND')
+    expect(frontendStackRes.lines.some(line => line.text.includes('Vue.js'))).toBe(true)
+  })
+
+  it('triggers inspect and filter handlers and handles unknown commands cleanly', async () => {
+    const handlers = createMockHandlers()
+
+    const inspectOk = await executeTerminalInput('inspect dynamic-form-ecosystem', handlers)
+    expect(handlers.onInspectProject).toHaveBeenCalledWith('dynamic-form-ecosystem')
+    expect(inspectOk.lines[0]?.tone).toBe('success')
+
+    const inspectFail = await executeTerminalInput('inspect tidak-ada', handlers)
+    expect(inspectFail.lines[0]?.tone).toBe('error')
+
+    const filterOk = await executeTerminalInput('filter vue', handlers)
+    expect(handlers.onFilterStack).toHaveBeenCalledWith('vue')
+    expect(handlers.onNavigateSection).toHaveBeenCalledWith('stack')
+    expect(filterOk.lines[0]?.tone).toBe('success')
+
+    const clearRes = await executeTerminalInput('clear', handlers)
+    expect(clearRes.clear).toBe(true)
+
+    const unknownRes = await executeTerminalInput('foobar', handlers)
+    expect(unknownRes.lines[0]?.tone).toBe('error')
+  })
+})
