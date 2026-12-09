@@ -2,6 +2,7 @@ import type { ProjectMediaType } from '~~/shared/types/portfolio'
 
 export const MAX_VIDEO_BYTES = 15 * 1024 * 1024
 export const MAX_IMAGE_BYTES = 6 * 1024 * 1024
+export const MAX_PDF_BYTES = 10 * 1024 * 1024
 
 interface AllowedMediaSpec {
   readonly ext: string
@@ -86,5 +87,50 @@ export function validateMediaUpload(input: {
     valid: true,
     mediaType: spec.mediaType,
     safeFilename,
+  }
+}
+
+export function validatePdfUpload(input: {
+  filename?: string
+  mimeType?: string
+  sizeBytes: number
+}): {
+  valid: boolean
+  error?: string
+  safeFilename?: string
+} {
+  const normalizedMime = (input.mimeType ?? '').toLowerCase().trim()
+  if (normalizedMime !== 'application/pdf') {
+    return {
+      valid: false,
+      error: 'Format CV harus berupa file PDF (application/pdf).',
+    }
+  }
+
+  if (input.sizeBytes <= 0) {
+    return {
+      valid: false,
+      error: 'File PDF kosong dan tidak dapat diunggah.',
+    }
+  }
+
+  if (input.sizeBytes > MAX_PDF_BYTES) {
+    return {
+      valid: false,
+      error: 'Ukuran file CV melebihi batas maksimal 10 MB.',
+    }
+  }
+
+  const rawBase = (input.filename ?? 'cv-rizki-mufid')
+    .replace(/\.[^.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40) || 'cv-resume'
+
+  const uniqueSuffix = Date.now().toString(36)
+  return {
+    valid: true,
+    safeFilename: `${rawBase}-${uniqueSuffix}.pdf`,
   }
 }

@@ -2,6 +2,7 @@ import type { ProjectCaseStudy } from '~~/shared/types/portfolio'
 
 export function usePortfolioSeo(project?: MaybeRefOrGetter<ProjectCaseStudy | undefined>) {
   const { profile } = usePortfolioData()
+  const { locale } = useLocale()
   const requestUrl = useRequestURL()
   const resolvedProject = computed(() => toValue(project))
 
@@ -25,6 +26,7 @@ export function usePortfolioSeo(project?: MaybeRefOrGetter<ProjectCaseStudy | un
     title: pageTitle,
     description: pageDescription,
     ogSiteName: () => `${profile.value.handle}. — ${profile.value.name}`,
+    ogLocale: () => (locale.value === 'en' ? 'en_US' : 'id_ID'),
     ogTitle: pageTitle,
     ogDescription: pageDescription,
     ogType: () => (resolvedProject.value ? 'article' : 'website'),

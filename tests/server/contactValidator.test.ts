@@ -4,18 +4,24 @@ import {
   validateAndSanitizeContact,
 } from '~~/server/utils/contactValidator'
 import {
+  checkAdminLoginRateLimit,
   checkContactRateLimit,
+  resetAdminLoginRateLimiter,
   resetContactRateLimiter,
 } from '~~/server/utils/rateLimiter'
 
 describe('contactValidator & rateLimiter security utilities', () => {
   beforeEach(() => {
     resetContactRateLimiter()
+    resetAdminLoginRateLimiter()
   })
 
-  it('strips dangerous HTML tags and control characters from text inputs', () => {
+  it('strips dangerous HTML tags and control characters while preserving math/comparison symbols', () => {
     const dirty = 'Halo <script>alert("xss")</script>\u0000 Dunia <b>Fullstack</b>'
     expect(sanitizePlainText(dirty)).toBe('Halo alert("xss") Dunia Fullstack')
+    expect(sanitizePlainText('Balasan rata-rata < 24 jam kerja & A -> B (< 50ms)')).toBe(
+      'Balasan rata-rata < 24 jam kerja & A -> B (< 50ms)',
+    )
   })
 
   it('accepts valid payloads and returns sanitized fields', () => {
@@ -67,5 +73,16 @@ describe('contactValidator & rateLimiter security utilities', () => {
     const sixth = checkContactRateLimit('203.0.113.10', baseTime + 6000)
     expect(sixth.allowed).toBe(false)
     expect(sixth.retryAfterSeconds).toBeGreaterThan(0)
+  })
+
+  it('enforces sliding-window rate limit on admin login attempts', () => {
+    const baseTime = 1_700_000_000_000
+    for (let i = 0; i < 8; i += 1) {
+      expect(checkAdminLoginRateLimit('127.0.0.1', baseTime + i * 500).allowed).toBe(true)
+    }
+
+    const ninth = checkAdminLoginRateLimit('127.0.0.1', baseTime + 5000)
+    expect(ninth.allowed).toBe(false)
+    expect(ninth.retryAfterSeconds).toBeGreaterThan(0)
   })
 })

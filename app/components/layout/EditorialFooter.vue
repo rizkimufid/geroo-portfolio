@@ -2,6 +2,7 @@
 const { profile } = usePortfolioData()
 const { formattedTime } = useLiveClock()
 const { navigateToSection } = useActiveSection()
+const { copy } = useLocale()
 const currentYear = new Date().getFullYear()
 const isDev = import.meta.dev
 </script>
@@ -12,12 +13,12 @@ const isDev = import.meta.dev
       <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <div class="space-y-2">
           <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-            <span>Kolofon Edisi {{ currentYear }}</span>
+            <span>{{ copy.footer.editionLabel }} {{ currentYear }}</span>
             <span>·</span>
             <span class="tabular-nums">{{ formattedTime }}</span>
           </div>
           <p class="max-w-md text-sm leading-relaxed text-ink-muted">
-            Dirancang dengan disiplin editorial Swiss di atas Nuxt 4, TypeScript strict, dan arsitektur composable modular.
+            {{ copy.footer.description }}
           </p>
         </div>
 
@@ -47,7 +48,7 @@ const isDev = import.meta.dev
               name="pencil-simple"
               :size="14"
             />
-            <span>CMS Admin</span>
+            <span>{{ copy.footer.cmsAdmin }}</span>
           </NuxtLink>
 
           <button
@@ -59,7 +60,7 @@ const isDev = import.meta.dev
               name="arrow-up"
               :size="14"
             />
-            <span>Ke Atas</span>
+            <span>{{ copy.footer.backToTop }}</span>
           </button>
         </div>
       </div>

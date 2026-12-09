@@ -39,7 +39,14 @@ export function useCommandPalette() {
     if (import.meta.client && previousFocusedElement) {
       const el = previousFocusedElement
       previousFocusedElement = null
-      nextTick(() => el.focus())
+      nextTick(() => {
+        if (el.isConnected) {
+          el.focus()
+        }
+      })
+    }
+    else {
+      previousFocusedElement = null
     }
   }
 
@@ -70,7 +77,8 @@ export function useCommandPalette() {
     if (!item) {
       return
     }
-    closePalette()
+    isOpen.value = false
+    previousFocusedElement = null
     await item.action()
   }
 

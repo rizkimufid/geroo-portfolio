@@ -47,6 +47,13 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
         },
       ],
+      script: [
+        {
+          key: 'theme-init',
+          innerHTML: "(function(){try{var k=localStorage.getItem('geroo:theme');var d=k==='dark'||((!k||k==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark');var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content','#141311');}}catch(e){}})()",
+          tagPosition: 'head',
+        },
+      ],
     },
   },
   css: ['~/assets/css/main.css'],

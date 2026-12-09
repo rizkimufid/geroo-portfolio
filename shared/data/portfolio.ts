@@ -1,4 +1,5 @@
 import type {
+  EducationHighlight,
   EngineeringPrinciple,
   ExperienceItem,
   NavSectionItem,
@@ -17,14 +18,7 @@ export const NAV_SECTIONS: readonly NavSectionItem[] = [
   { id: 'contact', label: 'Kontak', href: '#contact', icon: 'paper-plane' },
 ] as const
 
-export interface EducationHighlight {
-  readonly degree: string
-  readonly institution: string
-  readonly period: string
-  readonly detail: string
-}
-
-export const EDUCATION_AND_LEADERSHIP: readonly EducationHighlight[] = [
+export const DEFAULT_EDUCATION_HIGHLIGHTS: readonly EducationHighlight[] = [
   {
     degree: 'S1 Teknik Informatika (IPK 3.48 / 4.00)',
     institution: 'Universitas Putra Indonesia YPTK Padang',
@@ -44,6 +38,8 @@ export const EDUCATION_AND_LEADERSHIP: readonly EducationHighlight[] = [
     detail: 'Mengisi kelas Web Design, UI/UX, Java, PHP, dan Flutter.',
   },
 ] as const
+
+export const EDUCATION_AND_LEADERSHIP = DEFAULT_EDUCATION_HIGHLIGHTS
 
 export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfile = {
   handle: 'geroo',
@@ -614,6 +610,7 @@ export function createDefaultPortfolioBundle(): PortfolioContentBundle {
     projects: structuredClone(DEFAULT_PROJECT_CASE_STUDIES),
     experiences: structuredClone(DEFAULT_EXPERIENCE_TIMELINE),
     principles: structuredClone(DEFAULT_ENGINEERING_PRINCIPLES),
+    education: structuredClone(DEFAULT_EDUCATION_HIGHLIGHTS),
     updatedAt: new Date().toISOString(),
   }
 }

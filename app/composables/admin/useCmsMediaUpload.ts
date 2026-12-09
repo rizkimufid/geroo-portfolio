@@ -1,9 +1,12 @@
-import type { CmsMediaUploadResponse } from '~~/shared/types/cms'
+import type { CmsCvUploadResponse, CmsMediaUploadResponse } from '~~/shared/types/cms'
 
 export function useCmsMediaUpload() {
   const uploading = ref<boolean>(false)
   const uploadError = ref<string>('')
   const uploadSuccess = ref<string>('')
+  const cvUploading = ref<boolean>(false)
+  const cvUploadError = ref<string>('')
+  const cvUploadSuccess = ref<string>('')
 
   async function uploadProjectMedia(file: File): Promise<CmsMediaUploadResponse | null> {
     uploading.value = true
@@ -35,16 +38,56 @@ export function useCmsMediaUpload() {
     }
   }
 
+  async function uploadCvPdf(file: File): Promise<CmsCvUploadResponse | null> {
+    cvUploading.value = true
+    cvUploadError.value = ''
+    cvUploadSuccess.value = ''
+
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const res = await $fetch<CmsCvUploadResponse>('/api/cms/upload-cv', {
+        method: 'POST',
+        body: formData,
+      })
+
+      cvUploadSuccess.value = res.message
+      return res
+    }
+    catch (err: unknown) {
+      const fetchErr = err as { data?: { statusMessage?: string, message?: string } }
+      cvUploadError.value
+        = fetchErr?.data?.statusMessage
+          ?? fetchErr?.data?.message
+          ?? 'Gagal mengunggah CV PDF. Pastikan format PDF dan ukuran <= 10 MB.'
+      return null
+    }
+    finally {
+      cvUploading.value = false
+    }
+  }
+
   function clearUploadFeedback() {
     uploadError.value = ''
     uploadSuccess.value = ''
+  }
+
+  function clearCvFeedback() {
+    cvUploadError.value = ''
+    cvUploadSuccess.value = ''
   }
 
   return {
     uploading: readonly(uploading),
     uploadError: readonly(uploadError),
     uploadSuccess: readonly(uploadSuccess),
+    cvUploading: readonly(cvUploading),
+    cvUploadError: readonly(cvUploadError),
+    cvUploadSuccess: readonly(cvUploadSuccess),
     uploadProjectMedia,
+    uploadCvPdf,
     clearUploadFeedback,
+    clearCvFeedback,
   }
 }

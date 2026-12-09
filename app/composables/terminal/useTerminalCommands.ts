@@ -32,6 +32,8 @@ export const TERMINAL_COMMAND_NAMES = [
   'filter',
   'contact',
   'copy-email',
+  'theme',
+  'lang',
   'ping',
   'clear',
 ] as const
@@ -93,6 +95,22 @@ export function autocompleteTerminalInput(
     }
   }
 
+  if (command === 'theme') {
+    const modes = ['light', 'dark', 'system'] as const
+    const modeMatch = modes.find(mode => mode.startsWith(argToken))
+    if (modeMatch) {
+      return `theme ${modeMatch}`
+    }
+  }
+
+  if (command === 'lang') {
+    const langs = ['id', 'en'] as const
+    const langMatch = langs.find(lang => lang.startsWith(argToken))
+    if (langMatch) {
+      return `lang ${langMatch}`
+    }
+  }
+
   return rawPartial
 }
 
@@ -128,12 +146,14 @@ export async function executeTerminalInput(
           { tone: 'accent', text: 'Perintah Workbench Tersedia:' },
           { tone: 'output', text: '  whoami             Ringkasan profil & fokus produk' },
           { tone: 'output', text: '  projects           Daftar studi kasus beserta slug' },
-          { tone: 'output', text: '  inspect <slug>     Buka panel arsitektur studi kasus' },
-          { tone: 'output', text: '  goto <slug>        Buka halaman bacaan penuh studi kasus' },
+          { tone: 'output', text: '  inspect <slug>     Buka halaman detail studi kasus' },
+          { tone: 'output', text: '  goto <slug>        Alias untuk membuka studi kasus' },
           { tone: 'output', text: '  stack [layer]      Tampilkan stack (frontend/backend/infra)' },
           { tone: 'output', text: '  filter <tech|clear> Saring proyek berdasarkan teknologi' },
           { tone: 'output', text: '  contact            Tampilkan kanal komunikasi & lompat ke form' },
           { tone: 'output', text: '  copy-email         Salin alamat email langsung ke clipboard' },
+          { tone: 'output', text: '  theme [mode]       Ganti tema tampilan (light/dark/system)' },
+          { tone: 'output', text: '  lang [id|en]       Ganti bahasa antarmuka (id/en)' },
           { tone: 'output', text: '  ping               Cek responsivitas runtime workbench' },
           { tone: 'output', text: '  clear              Bersihkan layar terminal' },
         ],
@@ -192,7 +212,7 @@ export async function executeTerminalInput(
         lines: [
           {
             tone: 'success',
-            text: `Membuka panel inspektur arsitektur untuk "${argString}"...`,
+            text: `Membuka halaman studi kasus /projects/${argString}...`,
           },
         ],
       }
@@ -337,6 +357,54 @@ export async function executeTerminalInput(
           },
         ],
       }
+
+    case 'theme': {
+      const normalized = argString.toLowerCase()
+      if (normalized && normalized !== 'light' && normalized !== 'dark' && normalized !== 'system') {
+        return {
+          lines: [
+            {
+              tone: 'error',
+              text: `Mode tema "${argString}" tidak valid. Gunakan: light, dark, atau system.`,
+            },
+          ],
+        }
+      }
+      const modeArg = normalized ? (normalized as 'light' | 'dark' | 'system') : undefined
+      const applied = handlers.onToggleTheme ? handlers.onToggleTheme(modeArg) : (modeArg === 'dark' ? 'dark' : 'light')
+      return {
+        lines: [
+          {
+            tone: 'success',
+            text: `Tema tampilan aktif: ${applied === 'dark' ? 'Dark Mode (Drafting Slate)' : 'Light Mode (Swiss Paper)'}.`,
+          },
+        ],
+      }
+    }
+
+    case 'lang': {
+      const normalized = argString.toLowerCase()
+      if (normalized && normalized !== 'id' && normalized !== 'en') {
+        return {
+          lines: [
+            {
+              tone: 'error',
+              text: `Bahasa "${argString}" tidak valid. Gunakan: id atau en.`,
+            },
+          ],
+        }
+      }
+      const langArg = normalized ? (normalized as 'id' | 'en') : undefined
+      const applied = handlers.onToggleLocale ? handlers.onToggleLocale(langArg) : (langArg ?? 'id')
+      return {
+        lines: [
+          {
+            tone: 'success',
+            text: `Bahasa antarmuka aktif: ${applied === 'en' ? 'English (EN)' : 'Bahasa Indonesia (ID)'}.`,
+          },
+        ],
+      }
+    }
 
     default:
       return {

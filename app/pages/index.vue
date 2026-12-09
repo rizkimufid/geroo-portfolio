@@ -25,7 +25,5 @@ observePageSections()
     <EngineeringPrinciples />
 
     <ContactSection />
-
-    <ProjectInspectorSheet />
   </div>
 </template>

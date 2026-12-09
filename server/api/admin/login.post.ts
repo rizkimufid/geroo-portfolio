@@ -1,6 +1,17 @@
 import type { AdminLoginPayload, AdminSessionResponse } from '~~/shared/types/cms'
 
 export default defineEventHandler(async (event): Promise<AdminSessionResponse> => {
+  const clientIp = getRequestIP(event, { xForwardedFor: true }) ?? 'local-client'
+  const rateCheck = checkAdminLoginRateLimit(clientIp)
+
+  if (!rateCheck.allowed) {
+    setResponseHeader(event, 'Retry-After', rateCheck.retryAfterSeconds)
+    throw createError({
+      statusCode: 429,
+      statusMessage: `Terlalu banyak percobaan login. Coba lagi dalam ${rateCheck.retryAfterSeconds} detik.`,
+    })
+  }
+
   const { secret, isDevFallback } = getEventAdminSecret(event)
 
   if (!secret) {

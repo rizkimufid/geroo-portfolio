@@ -49,6 +49,8 @@ export interface TerminalActionHandlers {
   readonly onResetFilter: () => void
   readonly onNavigateSection: (sectionId: SectionId) => void
   readonly onCopyEmail: () => Promise<boolean>
+  readonly onToggleTheme?: (mode?: 'light' | 'dark' | 'system') => 'light' | 'dark'
+  readonly onToggleLocale?: (next?: 'id' | 'en') => 'id' | 'en'
 }
 
 export interface TerminalExecutionOutput {

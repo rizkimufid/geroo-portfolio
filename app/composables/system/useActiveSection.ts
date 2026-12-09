@@ -1,4 +1,4 @@
-import { NAV_SECTIONS } from '~/data'
+import { NAV_SECTIONS } from '~~/shared/data/portfolio'
 import type { SectionId } from '~~/shared/types/portfolio'
 
 export function useActiveSection() {

@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { splitAchievementLead } from '~/composables/portfolio/useExperienceSelector'
-import { filterProjectsByCategory } from '~/composables/portfolio/useProjectFilter'
+import { filterProjectsByCategory, resolveProjectCardLayout } from '~/composables/portfolio/useProjectFilter'
 import {
   computeFilteredProjects,
   computeStackMatchCounts,
   computeVisibleStackItems,
 } from '~/composables/portfolio/useStackFilter'
-import { EXPERIENCE_TIMELINE, PROJECT_CASE_STUDIES, STACK_ITEMS } from '~/data'
+import {
+  DEFAULT_EXPERIENCE_TIMELINE as EXPERIENCE_TIMELINE,
+  DEFAULT_PROJECT_CASE_STUDIES as PROJECT_CASE_STUDIES,
+  DEFAULT_STACK_ITEMS as STACK_ITEMS,
+} from '~~/shared/data/portfolio'
 
 describe('useStackFilter, useProjectFilter, & useExperienceSelector', () => {
   it('filters visible stack items by architectural layer', () => {
@@ -68,5 +72,34 @@ describe('useStackFilter, useProjectFilter, & useExperienceSelector', () => {
     const plain = splitAchievementLead('Kalimat biasa tanpa titik dua.')
     expect(plain.lead).toBeNull()
     expect(plain.body).toBe('Kalimat biasa tanpa titik dua.')
+  })
+
+  it('computes balanced 12-column grid spans for both unfiltered and filtered project counts', () => {
+    const fourUnfiltered = PROJECT_CASE_STUDIES.slice(0, 4)
+    expect(resolveProjectCardLayout(0, 4, false, fourUnfiltered)).toEqual({
+      emphasizeFeatured: true,
+      colSpanClass: 'lg:col-span-12',
+    })
+    expect(resolveProjectCardLayout(1, 4, false, fourUnfiltered)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-4',
+    })
+
+    const twoFiltered = filterProjectsByCategory(PROJECT_CASE_STUDIES, 'frontend')
+    expect(twoFiltered.length).toBe(2)
+    expect(resolveProjectCardLayout(0, 2, true, twoFiltered)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-6',
+    })
+    expect(resolveProjectCardLayout(1, 2, true, twoFiltered)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-6',
+    })
+
+    const single = PROJECT_CASE_STUDIES.slice(0, 1)
+    expect(resolveProjectCardLayout(0, 1, true, single)).toEqual({
+      emphasizeFeatured: true,
+      colSpanClass: 'lg:col-span-12',
+    })
   })
 })

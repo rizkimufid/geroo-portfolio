@@ -21,10 +21,11 @@ const INITIAL_TERMINAL_LINES: readonly TerminalLine[] = [
 export function useTerminal() {
   const router = useRouter()
   const { profile, projects, stackItems, getProjectBySlug } = usePortfolioData()
-  const { openInspector } = useProjectInspector()
   const { applyFilterQuery, resetFilters } = useStackFilter()
   const { navigateToSection } = useActiveSection()
   const { copyText } = useClipboardCopy()
+  const { setTheme, toggleTheme } = useTheme()
+  const { setLocale, toggleLocale } = useLocale()
 
   const lines = useState<TerminalLine[]>('workbench:terminal-lines', () => [
     ...INITIAL_TERMINAL_LINES,
@@ -75,7 +76,14 @@ export function useTerminal() {
     const output = await executeTerminalInput(
       raw,
       {
-        onInspectProject: slug => openInspector(slug),
+        onInspectProject: (slug) => {
+          const found = getProjectBySlug(slug)
+          if (!found) {
+            return false
+          }
+          void router.push(`/projects/${found.slug}`)
+          return true
+        },
         onGotoProject: (slug) => {
           const found = getProjectBySlug(slug)
           if (!found) {
@@ -88,6 +96,18 @@ export function useTerminal() {
         onResetFilter: () => resetFilters(),
         onNavigateSection: sectionId => void navigateToSection(sectionId),
         onCopyEmail: () => copyText(profile.value.email, 'terminal-email'),
+        onToggleTheme: (mode) => {
+          if (mode) {
+            return setTheme(mode)
+          }
+          return toggleTheme()
+        },
+        onToggleLocale: (next) => {
+          if (next) {
+            return setLocale(next)
+          }
+          return toggleLocale()
+        },
       },
       {
         profile: profile.value,

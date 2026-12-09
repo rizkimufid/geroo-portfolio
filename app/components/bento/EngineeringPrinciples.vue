@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { principles } = usePortfolioData()
+const { copy } = useLocale()
 </script>
 
 <template>
@@ -9,7 +10,7 @@ const { principles } = usePortfolioData()
   >
     <div class="flex items-baseline justify-between gap-2">
       <span class="font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
-        Cara Kerja &amp; Standar Kode
+        {{ copy.principles.heading }}
       </span>
     </div>
 

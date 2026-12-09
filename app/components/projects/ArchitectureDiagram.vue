@@ -13,21 +13,33 @@ const emit = defineEmits<{
 const currentActiveNode = computed<ArchitectureNode | undefined>(
   () => props.nodes.find(node => node.id === props.activeNodeId) ?? props.nodes[0],
 )
+
+const { tablistRef, handleTabKeydown } = useTablistNavigation(
+  () => props.nodes,
+  node => node.id,
+  () => currentActiveNode.value?.id,
+  nodeId => emit('select', nodeId),
+  'both',
+)
 </script>
 
 <template>
   <div class="space-y-4">
     <div
+      ref="tablistRef"
       class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
       role="tablist"
       aria-label="Lapisan Arsitektur Sistem"
     >
       <button
         v-for="(node, idx) in props.nodes"
+        :id="`arch-tab-${node.id}`"
         :key="node.id"
         type="button"
         role="tab"
         :aria-selected="currentActiveNode?.id === node.id"
+        :aria-controls="`arch-panel-${node.id}`"
+        :tabindex="currentActiveNode?.id === node.id ? 0 : -1"
         class="group flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left transition-colors duration-200"
         :class="
           currentActiveNode?.id === node.id
@@ -35,6 +47,7 @@ const currentActiveNode = computed<ArchitectureNode | undefined>(
             : 'border-line bg-surface hover:border-line-strong hover:bg-surface-hover'
         "
         @click="emit('select', node.id)"
+        @keydown="handleTabKeydown($event, idx)"
       >
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
@@ -61,7 +74,10 @@ const currentActiveNode = computed<ArchitectureNode | undefined>(
 
     <div
       v-if="currentActiveNode"
+      :id="`arch-panel-${currentActiveNode.id}`"
       role="tabpanel"
+      :aria-labelledby="`arch-tab-${currentActiveNode.id}`"
+      tabindex="0"
       class="rounded-xl border border-line bg-surface-sunken/85 p-4 sm:p-5"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">

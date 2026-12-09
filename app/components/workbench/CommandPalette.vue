@@ -11,14 +11,19 @@ const {
   handlePaletteKeydown,
 } = useCommandPalette()
 
+const { copy } = useLocale()
 const searchInputRef = ref<HTMLInputElement | null>(null)
+const palettePanelRef = ref<HTMLElement | null>(null)
 
-watch(isOpen, (opened) => {
-  if (opened) {
-    nextTick(() => {
-      searchInputRef.value?.focus()
-    })
-  }
+const activeOptionId = computed(() => {
+  const active = filteredList.value[activeIndex.value]
+  return active ? `command-option-${active.id}` : undefined
+})
+
+useFocusTrap(palettePanelRef, isOpen, {
+  initialFocusRef: searchInputRef,
+  onEscape: closePalette,
+  restoreFocus: false,
 })
 </script>
 
@@ -41,7 +46,10 @@ watch(isOpen, (opened) => {
         @click.self="closePalette"
         @keydown="handlePaletteKeydown"
       >
-        <div class="flex max-h-[84dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-line-strong bg-surface shadow-2xl sm:max-h-[75vh] sm:max-w-xl sm:rounded-2xl sm:border">
+        <div
+          ref="palettePanelRef"
+          class="flex max-h-[84dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-line-strong bg-surface shadow-2xl sm:max-h-[75vh] sm:max-w-xl sm:rounded-2xl sm:border"
+        >
           <div
             aria-hidden="true"
             class="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-line-strong sm:hidden"
@@ -62,13 +70,18 @@ watch(isOpen, (opened) => {
               ref="searchInputRef"
               v-model="query"
               type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="command-palette-listbox"
+              :aria-expanded="filteredList.length > 0"
+              :aria-activedescendant="activeOptionId"
               autocomplete="off"
-              placeholder="Cari studi kasus, filter stack, atau lompat ke bagian..."
+              :placeholder="copy.command.placeholder"
               class="w-full bg-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none"
             >
             <button
               type="button"
-              class="cursor-pointer rounded border border-line bg-surface-sunken px-2 py-0.5 font-mono text-[11px] text-ink-muted transition-colors hover:text-ink"
+              class="min-h-[44px] min-w-[44px] cursor-pointer rounded border border-line bg-surface-sunken px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:text-ink sm:min-h-0 sm:min-w-0 sm:px-2 sm:py-0.5"
               @click="closePalette"
             >
               ESC
@@ -77,6 +90,7 @@ watch(isOpen, (opened) => {
 
           <div
             v-if="filteredList.length > 0"
+            id="command-palette-listbox"
             role="listbox"
             aria-label="Daftar hasil perintah"
             class="max-h-[58vh] overflow-y-auto p-2"
@@ -92,6 +106,7 @@ watch(isOpen, (opened) => {
 
               <button
                 v-for="entry in group.entries"
+                :id="`command-option-${entry.item.id}`"
                 :key="entry.item.id"
                 type="button"
                 role="option"
@@ -159,23 +174,26 @@ watch(isOpen, (opened) => {
             class="px-6 py-10 text-center"
           >
             <p class="text-sm font-medium text-ink">
-              Tidak ada perintah yang cocok dengan "{{ query }}"
+              {{ copy.command.emptyPrefix }} "{{ query }}"
             </p>
             <p class="mt-1 text-xs text-ink-muted">
-              Coba kata kunci seperti "ledger", "golang", "backend", atau "email".
+              {{ copy.command.emptyHint }}
             </p>
             <button
               type="button"
-              class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface-sunken px-3 py-1.5 text-xs font-medium text-ink hover:border-line-strong"
+              class="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface-sunken px-3.5 py-2 text-xs font-medium text-ink hover:border-line-strong sm:min-h-0 sm:px-3 sm:py-1.5"
               @click="query = ''"
             >
-              Reset Pencarian
+              {{ copy.command.resetSearch }}
             </button>
           </div>
 
           <div class="flex items-center justify-between border-t border-line bg-surface-sunken/70 px-4 py-2 font-mono text-[11px] text-ink-muted">
-            <span>↑↓ Navigasi · Enter Eksekusi</span>
-            <span>{{ filteredList.length }} perintah tersedia</span>
+            <span>{{ copy.command.navHint }}</span>
+            <span
+              aria-live="polite"
+              aria-atomic="true"
+            >{{ filteredList.length }} {{ copy.command.countSuffix }}</span>
           </div>
         </div>
       </div>
