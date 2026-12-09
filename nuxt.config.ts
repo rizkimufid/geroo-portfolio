@@ -6,8 +6,16 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   runtimeConfig: {
     adminSecret: '',
+    resendApiKey: '',
+    contactToEmail: 'rizkimufid.rm@gmail.com',
   },
   nitro: {
+    serverAssets: [
+      {
+        baseName: 'cms',
+        dir: './server/data',
+      },
+    ],
     storage: {
       cms: {
         driver: 'fs',
@@ -15,7 +23,7 @@ export default defineNuxtConfig({
       },
       uploads: {
         driver: 'fs',
-        base: './server/data/uploads',
+        base: './public/media',
       },
     },
   },
@@ -30,6 +38,7 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#FAF8F4' },
       ],
       link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },

@@ -31,9 +31,9 @@ export default defineEventHandler(async (event): Promise<CmsMediaUploadResponse>
 
   return {
     ok: true,
-    url: `/api/cms/media/${check.safeFilename}`,
+    url: `/media/${check.safeFilename}`,
     filename: check.safeFilename,
     mediaType: check.mediaType,
-    message: `Media "${check.safeFilename}" berhasil diunggah.`,
+    message: `Media "${check.safeFilename}" berhasil diunggah ke public/media/.`,
   }
 })

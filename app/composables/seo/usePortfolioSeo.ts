@@ -2,7 +2,12 @@ import type { ProjectCaseStudy } from '~~/shared/types/portfolio'
 
 export function usePortfolioSeo(project?: MaybeRefOrGetter<ProjectCaseStudy | undefined>) {
   const { profile } = usePortfolioData()
+  const requestUrl = useRequestURL()
   const resolvedProject = computed(() => toValue(project))
+
+  const origin = computed(() => requestUrl.origin || 'https://geroo.dev')
+  const canonicalUrl = computed(() => `${origin.value}${requestUrl.pathname}`)
+  const ogImageUrl = computed(() => `${origin.value}/og-image.png`)
 
   const pageTitle = computed(() =>
     resolvedProject.value
@@ -19,12 +24,19 @@ export function usePortfolioSeo(project?: MaybeRefOrGetter<ProjectCaseStudy | un
   useSeoMeta({
     title: pageTitle,
     description: pageDescription,
+    ogSiteName: () => `${profile.value.handle}. — ${profile.value.name}`,
     ogTitle: pageTitle,
     ogDescription: pageDescription,
     ogType: () => (resolvedProject.value ? 'article' : 'website'),
+    ogUrl: canonicalUrl,
+    ogImage: ogImageUrl,
+    ogImageWidth: 1200,
+    ogImageHeight: 630,
+    ogImageAlt: pageTitle,
     twitterCard: 'summary_large_image',
     twitterTitle: pageTitle,
     twitterDescription: pageDescription,
+    twitterImage: ogImageUrl,
   })
 
   const structuredData = computed(() => {

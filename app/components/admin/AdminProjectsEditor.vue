@@ -314,12 +314,12 @@ const currentProject = computed(
 
             <div class="sm:col-span-9">
               <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                URL Media (/api/cms/media/... atau https://...)
+                URL Media (/media/... atau https://...)
               </label>
               <input
                 v-model="currentProject.media.src"
                 type="text"
-                placeholder="/api/cms/media/demo-form-builder.mp4"
+                placeholder="/media/demo-form-builder.mp4"
                 class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 font-mono text-xs text-ink"
               >
             </div>
