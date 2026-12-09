@@ -6,8 +6,16 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   runtimeConfig: {
     adminSecret: '',
+    resendApiKey: '',
+    contactToEmail: 'rizkimufid.rm@gmail.com',
   },
   nitro: {
+    serverAssets: [
+      {
+        baseName: 'cms',
+        dir: './server/data',
+      },
+    ],
     storage: {
       cms: {
         driver: 'fs',
@@ -15,7 +23,7 @@ export default defineNuxtConfig({
       },
       uploads: {
         driver: 'fs',
-        base: './server/data/uploads',
+        base: './public/media',
       },
     },
   },

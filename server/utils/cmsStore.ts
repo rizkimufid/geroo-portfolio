@@ -3,7 +3,16 @@ import type { PortfolioContentBundle } from '~~/shared/types/portfolio'
 
 const CMS_STORAGE_KEY = 'portfolio.json'
 
-export async function readPortfolioBundle(): Promise<PortfolioContentBundle> {
+export async function readPortfolioBundle(isDev = Boolean(import.meta.dev)): Promise<PortfolioContentBundle> {
+  if (!isDev) {
+    const assetStorage = useStorage('assets:cms')
+    const bundled = await assetStorage.getItem<PortfolioContentBundle>(CMS_STORAGE_KEY)
+    if (bundled && bundled.profile && Array.isArray(bundled.projects)) {
+      return bundled
+    }
+    return createDefaultPortfolioBundle()
+  }
+
   const storage = useStorage('cms')
   const existing = await storage.getItem<PortfolioContentBundle>(CMS_STORAGE_KEY)
 

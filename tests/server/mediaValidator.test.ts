@@ -56,7 +56,7 @@ describe('mediaValidator & CMS media sanitization', () => {
     expect(resolveMimeFromFilename('good-preview-1a2b.webm')).toBe('video/webm')
   })
 
-  it('preserves valid relative /api/cms/media/ URLs in CMS project validation', () => {
+  it('preserves valid relative /media/ URLs in CMS project validation', () => {
     const bundle = createDefaultPortfolioBundle()
     const withMedia = {
       ...bundle,
@@ -66,7 +66,7 @@ describe('mediaValidator & CMS media sanitization', () => {
               ...p,
               media: {
                 type: 'video',
-                src: '/api/cms/media/demo-123.mp4',
+                src: '/media/demo-123.mp4',
                 alt: 'Demo Form Builder',
                 caption: 'Animasi alur builder',
               },
@@ -77,7 +77,7 @@ describe('mediaValidator & CMS media sanitization', () => {
 
     const res = validateAndSanitizePortfolioBundle(withMedia)
     expect(res.valid).toBe(true)
-    expect(res.sanitized?.projects[0]?.media?.src).toBe('/api/cms/media/demo-123.mp4')
+    expect(res.sanitized?.projects[0]?.media?.src).toBe('/media/demo-123.mp4')
     expect(res.sanitized?.projects[0]?.media?.type).toBe('video')
   })
 })
