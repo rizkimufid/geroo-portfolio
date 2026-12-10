@@ -13,7 +13,11 @@ const props = withDefaults(
 )
 
 const videoRef = ref<HTMLVideoElement | null>(null)
-const isPaused = ref<boolean>(false)
+const isPaused = ref<boolean>(true)
+const userPaused = ref<boolean>(false)
+const prefersReducedMotion = ref<boolean>(false)
+
+let observer: IntersectionObserver | null = null
 
 function toggleVideoPlayback() {
   const el = videoRef.value
@@ -21,14 +25,64 @@ function toggleVideoPlayback() {
     return
   }
   if (el.paused) {
+    userPaused.value = false
     void el.play()
     isPaused.value = false
   }
   else {
+    userPaused.value = true
     el.pause()
     isPaused.value = true
   }
 }
+
+onMounted(() => {
+  if (props.media.type !== 'video') {
+    return
+  }
+  const el = videoRef.value
+  if (!el) {
+    return
+  }
+
+  prefersReducedMotion.value = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (prefersReducedMotion.value) {
+    el.pause()
+    isPaused.value = true
+    return
+  }
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry || !videoRef.value) {
+          return
+        }
+        if (entry.isIntersecting) {
+          if (!userPaused.value && videoRef.value.paused) {
+            void videoRef.value.play().catch(() => {})
+          }
+        }
+        else if (!videoRef.value.paused) {
+          videoRef.value.pause()
+        }
+      },
+      { threshold: 0.2 },
+    )
+    observer.observe(el)
+  }
+  else {
+    void el.play().catch(() => {})
+  }
+})
+
+onScopeDispose(() => {
+  observer?.disconnect()
+  observer = null
+})
 
 const badgeLabel = computed(() => {
   if (props.media.type === 'video') {
@@ -49,7 +103,6 @@ const badgeLabel = computed(() => {
         ref="videoRef"
         :src="props.media.src"
         :poster="props.media.poster"
-        autoplay
         muted
         loop
         playsinline
@@ -81,7 +134,7 @@ const badgeLabel = computed(() => {
         v-if="props.media.type === 'video'"
         type="button"
         :aria-label="isPaused ? 'Putar video preview' : 'Jeda video preview'"
-        class="absolute right-2.5 bottom-2.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line/80 bg-surface/90 text-ink backdrop-blur-xs transition-colors hover:border-accent hover:text-accent"
+        class="absolute right-2.5 bottom-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-line/80 bg-surface/90 text-ink backdrop-blur-xs transition-colors hover:border-accent hover:text-accent"
         @click.stop="toggleVideoPlayback"
       >
         <AppIcon

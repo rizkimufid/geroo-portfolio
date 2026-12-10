@@ -2,6 +2,7 @@ import type { AdminTabId, CmsSaveResponse } from '~~/shared/types/cms'
 import type { AppIconName } from '~~/shared/types/icons'
 import type {
   ArchitectureNode,
+  EducationHighlight,
   EngineeringPrinciple,
   ExperienceItem,
   PortfolioContentBundle,
@@ -37,6 +38,7 @@ export interface EditablePortfolioDraft {
     stackIds: string[]
   })[]
   principles: Mutable<EngineeringPrinciple>[]
+  education: Mutable<EducationHighlight>[]
   updatedAt: string
 }
 
@@ -51,8 +53,13 @@ export function useCmsEditor() {
     uploading: mediaUploading,
     uploadError: mediaUploadError,
     uploadSuccess: mediaUploadSuccess,
+    cvUploading,
+    cvUploadError,
+    cvUploadSuccess,
     uploadProjectMedia,
+    uploadCvPdf,
     clearUploadFeedback,
+    clearCvFeedback,
   } = useCmsMediaUpload()
 
   const activeTab = ref<AdminTabId>('profile')
@@ -372,6 +379,78 @@ export function useCmsEditor() {
     draft.value.experiences[expIndex]?.achievements.splice(achIndex, 1)
   }
 
+  function addPrinciple() {
+    const romanIndices = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const
+    const idx = draft.value.principles.length
+    draft.value.principles.push({
+      index: romanIndices[idx] ?? String(idx + 1),
+      icon: 'sparkle',
+      title: `Prinsip Engineering ${idx + 1}`,
+      description: 'Ringkasan standar kerja atau disiplin kode yang dijaga.',
+    })
+  }
+
+  async function requestRemovePrinciple(index: number) {
+    const target = draft.value.principles[index]
+    if (!target || draft.value.principles.length <= 1) {
+      return
+    }
+    const ok = await confirm({
+      title: `Hapus prinsip "${target.title}"?`,
+      description: 'Prinsip kerja ini akan dihapus dari draf CMS.',
+      confirmLabel: 'Ya, Hapus',
+      cancelLabel: 'Batal',
+      tone: 'danger',
+      icon: 'trash',
+    })
+    if (ok) {
+      draft.value.principles.splice(index, 1)
+      const romanIndices = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const
+      draft.value.principles.forEach((p, idx) => {
+        p.index = romanIndices[idx] ?? String(idx + 1)
+      })
+    }
+  }
+
+  function addEducation() {
+    draft.value.education.push({
+      degree: 'Pendidikan / Peran Kepemimpinan',
+      institution: 'Nama Universitas / Organisasi',
+      period: String(new Date().getFullYear()),
+      detail: 'Deskripsi singkat fokus atau pencapaian utama.',
+    })
+  }
+
+  async function requestRemoveEducation(index: number) {
+    const target = draft.value.education[index]
+    if (!target || draft.value.education.length <= 1) {
+      return
+    }
+    const ok = await confirm({
+      title: `Hapus "${target.degree}"?`,
+      description: 'Entri pendidikan/organisasi ini akan dihapus dari draf CMS.',
+      confirmLabel: 'Ya, Hapus',
+      cancelLabel: 'Batal',
+      tone: 'danger',
+      icon: 'trash',
+    })
+    if (ok) {
+      draft.value.education.splice(index, 1)
+    }
+  }
+
+  async function uploadAndAttachCv(file: File) {
+    const uploaded = await uploadCvPdf(file)
+    if (uploaded) {
+      draft.value.profile.cvUrl = uploaded.url
+    }
+  }
+
+  function clearCvUrl() {
+    draft.value.profile.cvUrl = undefined
+    clearCvFeedback()
+  }
+
   async function saveDraft() {
     saveStatus.value = 'saving'
     saveMessage.value = ''
@@ -482,6 +561,15 @@ export function useCmsEditor() {
     requestRemoveExperience,
     addAchievement,
     removeAchievement,
+    addPrinciple,
+    requestRemovePrinciple,
+    addEducation,
+    requestRemoveEducation,
+    cvUploading,
+    cvUploadError,
+    cvUploadSuccess,
+    uploadAndAttachCv,
+    clearCvUrl,
     saveDraft,
     resetToDefault,
     requestResetToDefault,

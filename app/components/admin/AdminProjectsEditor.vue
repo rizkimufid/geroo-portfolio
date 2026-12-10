@@ -214,7 +214,7 @@ const currentProject = computed(
               Media Preview (Video MP4/WebM · GIF · Gambar)
             </div>
             <p class="text-[11px] text-ink-muted">
-              Tampil interaktif di kartu proyek, Inspector Sheet, &amp; halaman studi kasus.
+              Tampil interaktif di kartu proyek &amp; halaman studi kasus.
             </p>
           </div>
 

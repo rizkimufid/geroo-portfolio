@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const route = useRoute()
 const { getProjectBySlug, getAdjacentProjects, resolveStackItems } = usePortfolioData()
-const { selectedArchNodeId, selectArchitectureNode } = useProjectInspector()
+const { selectedArchNodeId, selectArchitectureNode } = useArchitectureDiagram()
+const { copy } = useLocale()
 
 const slugParam = computed(() =>
   typeof route.params.slug === 'string' ? route.params.slug : '',
@@ -50,11 +51,11 @@ const currentArchNodeId = computed(() => {
           name="arrow-left"
           :size="15"
         />
-        <span>Kembali ke Workbench</span>
+        <span>{{ copy.caseStudy.backToWorkbench }}</span>
       </NuxtLink>
 
       <div class="font-mono text-xs text-ink-muted">
-        Studi Kasus <strong class="text-accent">{{ project.indexLabel }}</strong> · {{ project.year }}
+        {{ copy.caseStudy.caseStudyLabel }} <strong class="text-accent">{{ project.indexLabel }}</strong> · {{ project.year }}
       </div>
     </nav>
 
@@ -90,7 +91,7 @@ const currentArchNodeId = computed(() => {
             :active="true"
             :size="16"
           />
-          <span>Kunjungi Live Sistem</span>
+          <span>{{ copy.caseStudy.visitLive }}</span>
           <AppIcon
             name="arrow-up-right"
             :size="15"
@@ -107,7 +108,7 @@ const currentArchNodeId = computed(() => {
             name="github-logo"
             :size="16"
           />
-          <span>Kode Sumber</span>
+          <span>{{ copy.caseStudy.sourceCode }}</span>
         </a>
       </div>
     </header>
@@ -139,7 +140,7 @@ const currentArchNodeId = computed(() => {
     <section class="grid grid-cols-1 gap-5 md:grid-cols-2">
       <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8">
         <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-accent">
-          01 / Tantangan & Bottleneck Awal
+          {{ copy.caseStudy.challengeTitle }}
         </h2>
         <p class="mt-3 text-base leading-relaxed text-ink-secondary">
           {{ project.problem }}
@@ -148,7 +149,7 @@ const currentArchNodeId = computed(() => {
 
       <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8">
         <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-status">
-          02 / Solusi Arsitektur
+          {{ copy.caseStudy.solutionTitle }}
         </h2>
         <p class="mt-3 text-base leading-relaxed text-ink-secondary">
           {{ project.solution }}
@@ -159,10 +160,10 @@ const currentArchNodeId = computed(() => {
     <section class="space-y-4 rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div class="space-y-1">
         <div class="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-accent">
-          03 / Bedah Lapisan Sistem
+          {{ copy.caseStudy.architectureEyebrow }}
         </div>
         <h2 class="font-serif text-3xl text-ink">
-          Alur data dari antarmuka klien hingga penyimpanan.
+          {{ copy.caseStudy.architectureHeading }}
         </h2>
       </div>
 
@@ -176,10 +177,10 @@ const currentArchNodeId = computed(() => {
     <section class="space-y-4">
       <div class="space-y-1">
         <div class="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-accent">
-          04 / Keputusan Engineering Kunci
+          {{ copy.caseStudy.decisionsEyebrow }}
         </div>
         <h2 class="font-serif text-3xl text-ink">
-          Mengapa arsitektur ini dipilih.
+          {{ copy.caseStudy.decisionsHeading }}
         </h2>
       </div>
 
@@ -207,7 +208,7 @@ const currentArchNodeId = computed(() => {
 
     <section class="rounded-2xl border border-line bg-surface-sunken/75 p-6 sm:p-8">
       <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-ink-muted">
-        Tumpukan Teknologi dalam Sistem Ini
+        {{ copy.caseStudy.stackHeading }}
       </h2>
       <div class="mt-4 flex flex-wrap gap-2">
         <span
@@ -241,7 +242,7 @@ const currentArchNodeId = computed(() => {
             name="arrow-left"
             :size="14"
           />
-          <span>Sebelumnya · {{ adjacent.prev.indexLabel }}</span>
+          <span>{{ copy.caseStudy.prevLabel }} · {{ adjacent.prev.indexLabel }}</span>
         </div>
         <div class="mt-1.5 font-serif text-2xl text-ink group-hover:text-accent">
           {{ adjacent.prev.title }}
@@ -253,7 +254,7 @@ const currentArchNodeId = computed(() => {
         class="group rounded-2xl border border-line bg-surface p-5 text-right transition-colors hover:border-line-strong"
       >
         <div class="inline-flex items-center justify-end gap-1.5 font-mono text-xs text-ink-muted">
-          <span>Berikutnya · {{ adjacent.next.indexLabel }}</span>
+          <span>{{ copy.caseStudy.nextLabel }} · {{ adjacent.next.indexLabel }}</span>
           <AppIcon
             name="arrow-right"
             :size="14"

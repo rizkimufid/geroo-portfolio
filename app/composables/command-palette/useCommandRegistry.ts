@@ -90,42 +90,53 @@ export function groupFilteredCommands(items: readonly CommandItem[]): GroupedCom
 
 export function useCommandRegistry() {
   const router = useRouter()
+  const route = useRoute()
   const { profile, navSections, projects, stackLayers } = usePortfolioData()
-  const { openInspector, inspectedSlug } = useProjectInspector()
   const { setLayer, resetFilters, activeLayer, hasActiveFilter } = useStackFilter()
   const { navigateToSection, activeSectionId } = useActiveSection()
   const { copyText } = useClipboardCopy()
   const { requestTerminalFocus } = useTerminal()
+  const { isDark, toggleTheme } = useTheme()
+  const { copy, toggleLocale } = useLocale()
 
   const commands = computed<CommandItem[]>(() => {
-    const caseStudyCommands: CommandItem[] = projects.value.flatMap(project => [
-      {
-        id: `inspect-${project.slug}`,
-        group: 'Studi Kasus',
-        title: `${project.title} — Inspektur Arsitektur`,
-        subtitle: project.tagline,
-        icon: 'folder-notch',
-        badge: project.indexLabel,
-        isActive: inspectedSlug.value === project.slug,
-        keywords: [project.slug, project.category, ...project.stackIds, 'case study', 'arsitektur'],
-        action: () => {
-          openInspector(project.slug)
-        },
+    const caseStudyCommands: CommandItem[] = projects.value.map(project => ({
+      id: `project-${project.slug}`,
+      group: 'Studi Kasus',
+      title: `${project.title} — Studi Kasus`,
+      subtitle: project.tagline,
+      icon: 'folder-notch',
+      badge: project.indexLabel,
+      isActive: route.path === `/projects/${project.slug}`,
+      keywords: [project.slug, project.category, ...project.stackIds, 'case study', 'arsitektur', 'detail'],
+      action: async () => {
+        await router.push(`/projects/${project.slug}`)
       },
-      {
-        id: `read-${project.slug}`,
-        group: 'Studi Kasus',
-        title: `${project.title} — Baca Halaman Penuh`,
-        subtitle: `/projects/${project.slug}`,
-        icon: 'book-open-text',
-        keywords: [project.slug, 'full page', 'baca', 'detail', project.title],
-        action: async () => {
-          await router.push(`/projects/${project.slug}`)
-        },
-      },
-    ])
+    }))
 
     const quickActions: CommandItem[] = [
+      {
+        id: 'action-toggle-theme',
+        group: 'Aksi Cepat',
+        title: isDark.value ? copy.value.command.switchToLight : copy.value.command.switchToDark,
+        subtitle: 'Light / Dark Theme',
+        icon: isDark.value ? 'sun' : 'moon',
+        keywords: ['theme', 'tema', 'dark', 'light', 'gelap', 'terang', 'mode'],
+        action: () => {
+          toggleTheme()
+        },
+      },
+      {
+        id: 'action-toggle-locale',
+        group: 'Aksi Cepat',
+        title: copy.value.command.switchLanguage,
+        subtitle: 'Indonesia (ID) ↔ English (EN)',
+        icon: 'translate',
+        keywords: ['lang', 'language', 'bahasa', 'english', 'indonesia', 'en', 'id', 'i18n'],
+        action: () => {
+          toggleLocale()
+        },
+      },
       {
         id: 'action-open-admin',
         group: 'Aksi Cepat',

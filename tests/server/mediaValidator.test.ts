@@ -4,9 +4,11 @@ import { validateAndSanitizePortfolioBundle } from '~~/server/utils/cmsValidator
 import {
   isSafeMediaFilename,
   MAX_IMAGE_BYTES,
+  MAX_PDF_BYTES,
   MAX_VIDEO_BYTES,
   resolveMimeFromFilename,
   validateMediaUpload,
+  validatePdfUpload,
 } from '~~/server/utils/mediaValidator'
 
 describe('mediaValidator & CMS media sanitization', () => {
@@ -79,5 +81,22 @@ describe('mediaValidator & CMS media sanitization', () => {
     expect(res.valid).toBe(true)
     expect(res.sanitized?.projects[0]?.media?.src).toBe('/media/demo-123.mp4')
     expect(res.sanitized?.projects[0]?.media?.type).toBe('video')
+  })
+
+  it('validates CV PDF uploads and rejects non-PDF or oversized PDFs', () => {
+    const ok = validatePdfUpload({
+      filename: 'CV Rizki Mufid 2026.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 1024 * 800,
+    })
+    expect(ok.valid).toBe(true)
+    expect(ok.safeFilename).toMatch(/^cv-rizki-mufid-2026-[a-z0-9]+\.pdf$/)
+
+    expect(
+      validatePdfUpload({ filename: 'cv.docx', mimeType: 'application/msword', sizeBytes: 5000 }).valid,
+    ).toBe(false)
+    expect(
+      validatePdfUpload({ filename: 'huge.pdf', mimeType: 'application/pdf', sizeBytes: MAX_PDF_BYTES + 1 }).valid,
+    ).toBe(false)
   })
 })

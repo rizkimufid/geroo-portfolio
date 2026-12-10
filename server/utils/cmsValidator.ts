@@ -2,6 +2,7 @@ import { APP_ICON_NAMES, type AppIconName } from '~~/shared/types/icons'
 import type {
   ArchitectureLayerType,
   ArchitectureNode,
+  EducationHighlight,
   EngineeringPrinciple,
   ExperienceItem,
   PortfolioContentBundle,
@@ -11,7 +12,7 @@ import type {
   StackItem,
   StackLayer,
 } from '~~/shared/types/portfolio'
-import { DEFAULT_STACK_LAYERS } from '~~/shared/data/portfolio'
+import { DEFAULT_EDUCATION_HIGHLIGHTS, DEFAULT_STACK_LAYERS } from '~~/shared/data/portfolio'
 import { sanitizePlainText } from './contactValidator'
 
 const VALID_ICONS = new Set<string>(APP_ICON_NAMES)
@@ -247,6 +248,18 @@ export function validateAndSanitizePortfolioBundle(input: unknown): {
       description: cleanStr(item.description, 320),
     }))
 
+  const rawEducation = Array.isArray(root.education) ? root.education : null
+  const education: readonly EducationHighlight[] = rawEducation
+    ? rawEducation
+        .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+        .map(item => ({
+          degree: cleanStr(item.degree, 120) || 'Pendidikan / Peran',
+          institution: cleanStr(item.institution, 120) || 'Institusi',
+          period: cleanStr(item.period, 40) || '2024',
+          detail: cleanStr(item.detail, 260),
+        }))
+    : structuredClone(DEFAULT_EDUCATION_HIGHLIGHTS)
+
   const sanitized: PortfolioContentBundle = {
     profile: {
       handle: cleanSlug(rawProfile.handle, 'geroo'),
@@ -264,6 +277,7 @@ export function validateAndSanitizePortfolioBundle(input: unknown): {
       availabilityNote: cleanStr(rawProfile.availabilityNote, 180),
       responseTime: cleanStr(rawProfile.responseTime, 80),
       email: profileEmail,
+      cvUrl: cleanUrl(rawProfile.cvUrl),
       socials,
     },
     stackLayers: DEFAULT_STACK_LAYERS,
@@ -271,6 +285,7 @@ export function validateAndSanitizePortfolioBundle(input: unknown): {
     projects,
     experiences,
     principles,
+    education,
     updatedAt: new Date().toISOString(),
   }
 

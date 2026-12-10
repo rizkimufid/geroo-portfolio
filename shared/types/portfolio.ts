@@ -100,6 +100,13 @@ export interface EngineeringPrinciple {
   readonly description: string
 }
 
+export interface EducationHighlight {
+  readonly degree: string
+  readonly institution: string
+  readonly period: string
+  readonly detail: string
+}
+
 export interface SocialLink {
   readonly id: string
   readonly label: string
@@ -124,6 +131,7 @@ export interface PortfolioProfile {
   readonly availabilityNote: string
   readonly responseTime: string
   readonly email: string
+  readonly cvUrl?: string
   readonly socials: readonly SocialLink[]
 }
 
@@ -134,5 +142,6 @@ export interface PortfolioContentBundle {
   readonly projects: readonly ProjectCaseStudy[]
   readonly experiences: readonly ExperienceItem[]
   readonly principles: readonly EngineeringPrinciple[]
+  readonly education: readonly EducationHighlight[]
   readonly updatedAt: string
 }

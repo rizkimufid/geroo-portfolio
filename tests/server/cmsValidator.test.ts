@@ -16,13 +16,16 @@ describe('cmsValidator & adminAuth security utilities', () => {
       profile: {
         ...bundle.profile,
         name: '<b>Geroo</b> <script>alert(1)</script>',
+        cvUrl: '/media/cv-rizki-mufid.pdf',
       },
     }
 
     const res = validateAndSanitizePortfolioBundle(dirty)
     expect(res.valid).toBe(true)
     expect(res.sanitized?.profile.name).toBe('Geroo alert(1)')
+    expect(res.sanitized?.profile.cvUrl).toBe('/media/cv-rizki-mufid.pdf')
     expect(res.sanitized?.projects.length).toBe(bundle.projects.length)
+    expect(res.sanitized?.education.length).toBe(bundle.education.length)
   })
 
   it('rejects invalid bundles with empty projects or invalid profile email', () => {

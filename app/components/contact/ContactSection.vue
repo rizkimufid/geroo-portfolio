@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { profile } = usePortfolioData()
 const { isCopied, copyText } = useClipboardCopy()
+const { copy } = useLocale()
 const {
   form,
   fieldErrors,
@@ -24,23 +25,23 @@ const emailCopied = computed(() => isCopied('contact-email'))
     <div class="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:col-span-5">
       <div class="space-y-4">
         <div class="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-          04 / Inisiasi Diskusi
+          {{ copy.contact.eyebrow }}
         </div>
         <h2
           id="contact-heading"
           class="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl"
         >
-          Punya tantangan arsitektur atau produk baru untuk dibangun?
+          {{ copy.contact.heading }}
         </h2>
         <p class="text-sm leading-relaxed text-ink-secondary sm:text-base">
-          {{ profile.availabilityNote }}. Kirim konteks singkat melalui formulir atau salin alamat email langsung.
+          {{ profile.availabilityNote }}. {{ copy.contact.copyPrompt }}
         </p>
       </div>
 
       <div class="mt-8 space-y-4">
         <div class="rounded-xl border border-line bg-surface-sunken p-4">
           <div class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-            Jalur Komunikasi Utama
+            {{ copy.contact.mainChannel }}
           </div>
           <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
             <span class="font-mono text-sm font-semibold text-ink">
@@ -63,7 +64,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
                 :size="15"
               />
               <span aria-live="polite">
-                {{ emailCopied ? 'Tersalin' : 'Salin Email' }}
+                {{ emailCopied ? copy.contact.copied : copy.contact.copyEmail }}
               </span>
             </button>
           </div>
@@ -88,6 +89,21 @@ const emailCopied = computed(() => isCopied('contact-email'))
             />
             <span>{{ social.label }}</span>
             <span class="font-mono text-[11px] text-ink-faint">{{ social.handle }}</span>
+          </a>
+
+          <a
+            v-if="profile.cvUrl"
+            :href="profile.cvUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:text-accent"
+          >
+            <AppIcon
+              name="download-simple"
+              :size="16"
+              class="text-accent"
+            />
+            <span>{{ copy.contact.downloadCv }}</span>
           </a>
         </div>
       </div>
@@ -119,14 +135,14 @@ const emailCopied = computed(() => isCopied('contact-email'))
               for="contact-name"
               class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
             >
-              Nama Lengkap
+              {{ copy.contact.formName }}
             </label>
             <input
               id="contact-name"
               v-model="form.name"
               type="text"
               autocomplete="name"
-              placeholder="Nama Anda"
+              :placeholder="copy.contact.formNamePlaceholder"
               :aria-invalid="Boolean(fieldErrors.name)"
               :aria-describedby="fieldErrors.name ? 'err-contact-name' : undefined"
               class="mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
@@ -137,7 +153,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
             <p
               v-if="fieldErrors.name"
               id="err-contact-name"
-              class="mt-1 text-xs font-medium text-accent"
+              class="mt-1 text-xs font-medium text-accent-ink"
             >
               {{ fieldErrors.name }}
             </p>
@@ -148,14 +164,14 @@ const emailCopied = computed(() => isCopied('contact-email'))
               for="contact-email"
               class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
             >
-              Email Balasan
+              {{ copy.contact.formEmail }}
             </label>
             <input
               id="contact-email"
               v-model="form.email"
               type="email"
               autocomplete="email"
-              placeholder="nama@perusahaan.com"
+              :placeholder="copy.contact.formEmailPlaceholder"
               :aria-invalid="Boolean(fieldErrors.email)"
               :aria-describedby="fieldErrors.email ? 'err-contact-email' : undefined"
               class="mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
@@ -166,7 +182,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
             <p
               v-if="fieldErrors.email"
               id="err-contact-email"
-              class="mt-1 text-xs font-medium text-accent"
+              class="mt-1 text-xs font-medium text-accent-ink"
             >
               {{ fieldErrors.email }}
             </p>
@@ -178,13 +194,13 @@ const emailCopied = computed(() => isCopied('contact-email'))
             for="contact-subject"
             class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
           >
-            Subjek / Ruang Lingkup
+            {{ copy.contact.formSubject }}
           </label>
           <input
             id="contact-subject"
             v-model="form.subject"
             type="text"
-            placeholder="Misal: Pengembangan Platform SaaS B2B / Posisi Fullstack"
+            :placeholder="copy.contact.formSubjectPlaceholder"
             :aria-invalid="Boolean(fieldErrors.subject)"
             :aria-describedby="fieldErrors.subject ? 'err-contact-subject' : undefined"
             class="mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
@@ -195,7 +211,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
           <p
             v-if="fieldErrors.subject"
             id="err-contact-subject"
-            class="mt-1 text-xs font-medium text-accent"
+            class="mt-1 text-xs font-medium text-accent-ink"
           >
             {{ fieldErrors.subject }}
           </p>
@@ -206,13 +222,13 @@ const emailCopied = computed(() => isCopied('contact-email'))
             for="contact-message"
             class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
           >
-            Konteks Kebutuhan
+            {{ copy.contact.formMessage }}
           </label>
           <textarea
             id="contact-message"
             v-model="form.message"
             rows="4"
-            placeholder="Ceritakan gambaran masalah, jadwal target, atau arsitektur yang ingin dibangun..."
+            :placeholder="copy.contact.formMessagePlaceholder"
             :aria-invalid="Boolean(fieldErrors.message)"
             :aria-describedby="fieldErrors.message ? 'err-contact-message' : undefined"
             class="mt-1.5 w-full resize-y rounded-xl border bg-paper px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-faint focus:outline-none"
@@ -223,7 +239,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
           <p
             v-if="fieldErrors.message"
             id="err-contact-message"
-            class="mt-1 text-xs font-medium text-accent"
+            class="mt-1 text-xs font-medium text-accent-ink"
           >
             {{ fieldErrors.message }}
           </p>
@@ -261,7 +277,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <span class="font-mono text-[11px] text-ink-muted">
-            Tervalidasi & disanitasi oleh Nuxt Nitro API
+            {{ copy.contact.validatedNote }}
           </span>
 
           <button
@@ -274,7 +290,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
               :active="status === 'submitting' || status === 'success'"
               :size="16"
             />
-            <span>{{ status === 'submitting' ? 'Mengirim Pesan...' : 'Kirim Pesan' }}</span>
+            <span>{{ status === 'submitting' ? copy.contact.sendingMessage : copy.contact.sendMessage }}</span>
           </button>
         </div>
       </div>

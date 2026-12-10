@@ -6,10 +6,17 @@ const { activeSectionId, navigateToSection } = useActiveSection()
 const { isOpen, togglePalette } = useCommandPalette()
 const { shortcutLabel } = usePlatformShortcut()
 const { isMobileMenuOpen, closeMobileMenu, toggleMobileMenu } = useMobileNav()
+const { isDark, toggleTheme } = useTheme()
+const { locale, copy, toggleLocale } = useLocale()
 const route = useRoute()
 const isDev = import.meta.dev
 
 const isHomeRoute = computed(() => route.path === '/')
+const mobileDrawerRef = ref<HTMLElement | null>(null)
+
+useFocusTrap(mobileDrawerRef, isMobileMenuOpen, {
+  onEscape: closeMobileMenu,
+})
 
 async function handleMobileSectionClick(id: SectionId) {
   closeMobileMenu()
@@ -29,14 +36,6 @@ async function handleMobileSectionClick(id: SectionId) {
             {{ profile.handle }}<span class="text-accent">.</span>
           </span>
         </NuxtLink>
-
-        <span
-          v-if="profile.availableForWork"
-          class="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-status-soft px-2.5 py-0.5 text-xs font-medium text-status 2xl:inline-flex"
-        >
-          <span class="size-1.5 rounded-full bg-status" />
-          Available
-        </span>
       </div>
 
       <nav
@@ -62,14 +61,48 @@ async function handleMobileSectionClick(id: SectionId) {
             :size="16"
             :class="isHomeRoute && activeSectionId === item.id ? 'text-accent' : 'text-ink-faint'"
           />
-          <span class="whitespace-nowrap">{{ item.label }}</span>
+          <span class="whitespace-nowrap">{{ copy.nav[item.id] }}</span>
         </button>
       </nav>
 
       <div class="flex shrink-0 items-center gap-2">
         <button
           type="button"
-          class="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 sm:px-3"
+          :aria-label="locale === 'id' ? 'Switch language to English' : 'Ganti bahasa ke Indonesia'"
+          title="ID / EN"
+          class="inline-flex h-11 min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface px-2 font-mono text-xs font-semibold uppercase text-ink-secondary transition-colors hover:border-line-strong hover:text-ink sm:h-10 sm:min-w-[40px]"
+          @click="toggleLocale"
+        >
+          {{ locale.toUpperCase() }}
+        </button>
+
+        <button
+          type="button"
+          :aria-label="isDark ? copy.theme.activateLight : copy.theme.activateDark"
+          :aria-pressed="isDark"
+          title="Ganti tema Light / Dark"
+          class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:border-line-strong hover:text-ink sm:size-10"
+          @click="toggleTheme"
+        >
+          <span class="inline-flex dark:hidden">
+            <AppIcon
+              name="moon"
+              :size="17"
+            />
+          </span>
+          <span class="hidden dark:inline-flex">
+            <AppIcon
+              name="sun"
+              :active="true"
+              :size="17"
+              class="text-accent"
+            />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors duration-200 sm:min-h-[38px]"
           :class="
             isOpen
               ? 'border-accent bg-accent-soft text-accent-ink'
@@ -85,7 +118,7 @@ async function handleMobileSectionClick(id: SectionId) {
             :size="15"
             :class="isOpen ? 'text-accent' : 'text-ink-muted'"
           />
-          <span class="hidden whitespace-nowrap sm:inline">Command</span>
+          <span class="hidden whitespace-nowrap sm:inline">{{ copy.command.buttonLabel }}</span>
           <kbd class="whitespace-nowrap rounded border border-line bg-surface-sunken px-1.5 py-0.5 font-mono text-[11px] leading-none text-ink-muted">
             {{ shortcutLabel }}
           </kbd>
@@ -95,7 +128,7 @@ async function handleMobileSectionClick(id: SectionId) {
           type="button"
           aria-label="Buka menu navigasi"
           :aria-expanded="isMobileMenuOpen"
-          class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:border-line-strong hover:text-ink md:hidden"
+          class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:border-line-strong hover:text-ink md:hidden"
           @click="toggleMobileMenu"
         >
           <AppIcon
@@ -124,7 +157,10 @@ async function handleMobileSectionClick(id: SectionId) {
           aria-label="Menu Navigasi Mobile"
           @click.self="closeMobileMenu"
         >
-          <div class="w-full rounded-t-2xl border-t border-line-strong bg-surface px-5 pt-3 pb-7 shadow-2xl">
+          <div
+            ref="mobileDrawerRef"
+            class="w-full rounded-t-2xl border-t border-line-strong bg-surface px-5 pt-3 pb-7 shadow-2xl"
+          >
             <div
               aria-hidden="true"
               class="mx-auto mb-4 h-1.5 w-11 rounded-full bg-line-strong"
@@ -141,7 +177,7 @@ async function handleMobileSectionClick(id: SectionId) {
               <button
                 type="button"
                 aria-label="Tutup menu"
-                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-paper text-ink-muted"
+                class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-paper text-ink-muted hover:text-ink"
                 @click="closeMobileMenu"
               >
                 <AppIcon
@@ -174,13 +210,56 @@ async function handleMobileSectionClick(id: SectionId) {
                     :size="18"
                     :class="isHomeRoute && activeSectionId === item.id ? 'text-accent' : 'text-ink-muted'"
                   />
-                  <span>{{ item.label }}</span>
+                  <span>{{ copy.nav[item.id] }}</span>
                 </span>
                 <AppIcon
                   name="arrow-right"
                   :size="14"
                   class="text-ink-faint"
                 />
+              </button>
+
+              <button
+                type="button"
+                class="flex min-h-[46px] w-full cursor-pointer items-center justify-between rounded-xl border border-line bg-paper px-4 py-2.5 text-left text-sm font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink"
+                @click="toggleTheme"
+              >
+                <span class="inline-flex items-center gap-3">
+                  <span class="inline-flex dark:hidden">
+                    <AppIcon
+                      name="moon"
+                      :size="18"
+                      class="text-ink-muted"
+                    />
+                  </span>
+                  <span class="hidden dark:inline-flex">
+                    <AppIcon
+                      name="sun"
+                      :active="true"
+                      :size="18"
+                      class="text-accent"
+                    />
+                  </span>
+                  <span class="dark:hidden">{{ copy.theme.darkMenuLabel }}</span>
+                  <span class="hidden dark:inline">{{ copy.theme.lightMenuLabel }}</span>
+                </span>
+                <span class="font-mono text-[11px] text-ink-muted">{{ copy.theme.themeTag }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="flex min-h-[46px] w-full cursor-pointer items-center justify-between rounded-xl border border-line bg-paper px-4 py-2.5 text-left text-sm font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink"
+                @click="toggleLocale"
+              >
+                <span class="inline-flex items-center gap-3">
+                  <AppIcon
+                    name="translate"
+                    :size="18"
+                    class="text-accent"
+                  />
+                  <span>{{ locale === 'id' ? 'English (EN)' : 'Bahasa Indonesia (ID)' }}</span>
+                </span>
+                <span class="font-mono text-[11px] text-ink-muted">{{ copy.theme.languageTag }}</span>
               </button>
 
               <NuxtLink

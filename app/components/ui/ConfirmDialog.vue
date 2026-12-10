@@ -1,13 +1,12 @@
 <script setup lang="ts">
-const { isOpen, options, accept, cancel, handleKeydown } = useConfirmDialog()
+const { isOpen, options, accept, cancel } = useConfirmDialog()
 const confirmButtonRef = ref<HTMLButtonElement | null>(null)
+const dialogPanelRef = ref<HTMLElement | null>(null)
 
-watch(isOpen, (opened) => {
-  if (opened) {
-    nextTick(() => {
-      confirmButtonRef.value?.focus()
-    })
-  }
+useFocusTrap(dialogPanelRef, isOpen, {
+  initialFocusRef: confirmButtonRef,
+  onEscape: cancel,
+  restoreFocus: false,
 })
 </script>
 
@@ -29,9 +28,9 @@ watch(isOpen, (opened) => {
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-desc"
         @click.self="cancel"
-        @keydown="handleKeydown"
       >
         <div
+          ref="dialogPanelRef"
           class="w-full rounded-t-2xl border-t border-line-strong bg-surface p-6 pb-8 shadow-2xl sm:max-w-md sm:rounded-2xl sm:border sm:p-7"
         >
           <div

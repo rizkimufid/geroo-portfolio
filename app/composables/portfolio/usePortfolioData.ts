@@ -1,4 +1,8 @@
-import { createDefaultPortfolioBundle, NAV_SECTIONS } from '~~/shared/data/portfolio'
+import {
+  createDefaultPortfolioBundle,
+  DEFAULT_EDUCATION_HIGHLIGHTS,
+  NAV_SECTIONS,
+} from '~~/shared/data/portfolio'
 import type {
   PortfolioContentBundle,
   ProjectCaseStudy,
@@ -10,7 +14,6 @@ export function usePortfolioData() {
     createDefaultPortfolioBundle(),
   )
   const isLoaded = useState<boolean>('cms:portfolio-loaded', () => false)
-  const activePrincipleIndex = useState<string>('portfolio:active-principle', () => 'I')
 
   const profile = computed(() => bundle.value.profile)
   const stackLayers = computed(() => bundle.value.stackLayers)
@@ -18,6 +21,7 @@ export function usePortfolioData() {
   const projects = computed(() => bundle.value.projects)
   const experiences = computed(() => bundle.value.experiences)
   const principles = computed(() => bundle.value.principles)
+  const education = computed(() => bundle.value.education ?? DEFAULT_EDUCATION_HIGHLIGHTS)
   const updatedAt = computed(() => bundle.value.updatedAt)
 
   function applyContentBundle(next: PortfolioContentBundle) {
@@ -46,10 +50,6 @@ export function usePortfolioData() {
     if (data.value && data.value.profile && Array.isArray(data.value.projects)) {
       applyContentBundle(data.value)
     }
-  }
-
-  function setActivePrinciple(index: string) {
-    activePrincipleIndex.value = index
   }
 
   const featuredProject = computed<ProjectCaseStudy | undefined>(() =>
@@ -108,12 +108,11 @@ export function usePortfolioData() {
     secondaryProjects,
     experiences,
     principles,
+    education,
     updatedAt,
-    activePrincipleIndex: readonly(activePrincipleIndex),
     applyContentBundle,
     refreshPortfolioContent,
     hydratePortfolioOnInit,
-    setActivePrinciple,
     getProjectBySlug,
     getAdjacentProjects,
     getStackItemById,

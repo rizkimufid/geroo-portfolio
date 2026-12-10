@@ -61,6 +61,15 @@ const {
   requestRemoveExperience,
   addAchievement,
   removeAchievement,
+  addPrinciple,
+  requestRemovePrinciple,
+  addEducation,
+  requestRemoveEducation,
+  cvUploading,
+  cvUploadError,
+  cvUploadSuccess,
+  uploadAndAttachCv,
+  clearCvUrl,
   saveDraft,
   requestResetToDefault,
 } = useCmsEditor()
@@ -70,6 +79,7 @@ const ADMIN_TABS: readonly { id: AdminTabId, label: string, icon: AppIconName }[
   { id: 'projects', label: 'Studi Kasus', icon: 'folder-notch' },
   { id: 'stack', label: 'Tech Stack', icon: 'stack' },
   { id: 'experience', label: 'Pengalaman', icon: 'briefcase' },
+  { id: 'craft', label: 'Prinsip & Edukasi', icon: 'graduation-cap' },
 ]
 
 useSeoMeta({
@@ -169,7 +179,7 @@ async function handleLogoutClick() {
           <button
             type="button"
             :disabled="saveStatus === 'saving'"
-            class="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:border-line-strong hover:text-ink disabled:opacity-50 sm:min-h-0"
+            class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:border-line-strong hover:text-ink disabled:opacity-50 sm:min-h-0"
             @click="requestResetToDefault"
           >
             <AppIcon
@@ -182,7 +192,7 @@ async function handleLogoutClick() {
           <button
             type="button"
             :disabled="saveStatus === 'saving' || !isDirty"
-            class="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
+            class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0"
             @click="saveDraft"
           >
             <AppIcon
@@ -195,7 +205,7 @@ async function handleLogoutClick() {
 
           <button
             type="button"
-            class="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface-sunken px-3 py-2 text-xs font-medium text-ink-muted hover:text-accent sm:min-h-0"
+            class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface-sunken px-3 py-2 text-xs font-medium text-ink-muted hover:text-accent sm:min-h-0"
             @click="handleLogoutClick"
           >
             <AppIcon
@@ -255,6 +265,11 @@ async function handleLogoutClick() {
       <AdminProfileEditor
         v-if="activeTab === 'profile'"
         v-model:draft="draft"
+        :cv-uploading="cvUploading"
+        :cv-upload-error="cvUploadError"
+        :cv-upload-success="cvUploadSuccess"
+        @upload-cv="uploadAndAttachCv"
+        @clear-cv="clearCvUrl"
       />
 
       <AdminProjectsEditor
@@ -291,6 +306,15 @@ async function handleLogoutClick() {
         @remove-experience="requestRemoveExperience"
         @add-achievement="addAchievement"
         @remove-achievement="removeAchievement"
+      />
+
+      <AdminCraftEditor
+        v-else-if="activeTab === 'craft'"
+        :draft="draft"
+        @add-principle="addPrinciple"
+        @remove-principle="requestRemovePrinciple"
+        @add-education="addEducation"
+        @remove-education="requestRemoveEducation"
       />
 
       <IconPickerModal

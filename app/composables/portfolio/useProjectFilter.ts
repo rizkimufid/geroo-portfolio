@@ -27,6 +27,41 @@ export function filterProjectsByCategory(
   )
 }
 
+export function resolveProjectCardLayout(
+  index: number,
+  total: number,
+  hasCategoryFilter: boolean,
+  projects: readonly ProjectCaseStudy[],
+): { emphasizeFeatured: boolean, colSpanClass: string } {
+  const current = projects[index]
+  if (!current || total <= 1) {
+    return { emphasizeFeatured: true, colSpanClass: 'lg:col-span-12' }
+  }
+
+  const firstFeatured = !hasCategoryFilter && Boolean(projects[0]?.featured)
+  if (firstFeatured && index === 0) {
+    return { emphasizeFeatured: true, colSpanClass: 'lg:col-span-12' }
+  }
+
+  const remainingCount = firstFeatured ? total - 1 : total
+  const pos = firstFeatured ? index - 1 : index
+
+  if (remainingCount === 1) {
+    return { emphasizeFeatured: false, colSpanClass: 'lg:col-span-12' }
+  }
+  if (remainingCount === 2 || remainingCount === 4) {
+    return { emphasizeFeatured: false, colSpanClass: 'lg:col-span-6' }
+  }
+  if (remainingCount % 3 === 1 && pos === remainingCount - 1) {
+    return { emphasizeFeatured: false, colSpanClass: 'lg:col-span-12' }
+  }
+  if (remainingCount % 3 === 2 && pos >= remainingCount - 2) {
+    return { emphasizeFeatured: false, colSpanClass: 'lg:col-span-6' }
+  }
+
+  return { emphasizeFeatured: false, colSpanClass: 'lg:col-span-4' }
+}
+
 export function useProjectFilter() {
   const { projects } = usePortfolioData()
   const activeCategory = useState<ProjectFilterCategory>(

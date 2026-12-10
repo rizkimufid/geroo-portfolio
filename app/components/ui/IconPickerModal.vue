@@ -13,12 +13,11 @@ const emit = defineEmits<{
   select: [icon: AppIconName]
 }>()
 
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    emit('close')
-  }
-}
+const modalPanelRef = ref<HTMLElement | null>(null)
+
+useFocusTrap(modalPanelRef, () => props.open, {
+  onEscape: () => emit('close'),
+})
 </script>
 
 <template>
@@ -38,9 +37,11 @@ function onKeydown(event: KeyboardEvent) {
         aria-modal="true"
         :aria-label="`Pilih Ikon untuk ${props.itemLabel}`"
         @click.self="emit('close')"
-        @keydown="onKeydown"
       >
-        <div class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-line-strong bg-surface shadow-2xl sm:max-w-lg sm:rounded-2xl sm:border">
+        <div
+          ref="modalPanelRef"
+          class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-line-strong bg-surface shadow-2xl sm:max-w-lg sm:rounded-2xl sm:border"
+        >
           <div class="border-b border-line px-5 pt-3 pb-4 sm:pt-5">
             <div
               aria-hidden="true"

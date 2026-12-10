@@ -17,6 +17,8 @@ function createMockHandlers(overrides: Partial<TerminalActionHandlers> = {}): Te
     onResetFilter: vi.fn(),
     onNavigateSection: vi.fn(),
     onCopyEmail: vi.fn(async () => true),
+    onToggleTheme: vi.fn((mode?: 'light' | 'dark' | 'system') => (mode === 'dark' ? 'dark' : 'light')),
+    onToggleLocale: vi.fn((next?: 'id' | 'en') => next ?? 'en'),
     ...overrides,
   }
 }
@@ -63,5 +65,21 @@ describe('useTerminalCommands', () => {
 
     const unknownRes = await executeTerminalInput('foobar', handlers)
     expect(unknownRes.lines[0]?.tone).toBe('error')
+
+    expect(autocompleteTerminalInput('theme da')).toBe('theme dark')
+    const themeRes = await executeTerminalInput('theme dark', handlers)
+    expect(handlers.onToggleTheme).toHaveBeenCalledWith('dark')
+    expect(themeRes.lines[0]?.tone).toBe('success')
+
+    const themeBad = await executeTerminalInput('theme neon', handlers)
+    expect(themeBad.lines[0]?.tone).toBe('error')
+
+    expect(autocompleteTerminalInput('lang e')).toBe('lang en')
+    const langRes = await executeTerminalInput('lang en', handlers)
+    expect(handlers.onToggleLocale).toHaveBeenCalledWith('en')
+    expect(langRes.lines[0]?.tone).toBe('success')
+
+    const langBad = await executeTerminalInput('lang jp', handlers)
+    expect(langBad.lines[0]?.tone).toBe('error')
   })
 })

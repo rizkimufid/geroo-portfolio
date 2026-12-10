@@ -56,6 +56,11 @@ export const APP_ICON_NAMES = [
   'upload-simple',
   'film-strip',
   'image',
+  'sun',
+  'moon',
+  'download-simple',
+  'file-text',
+  'translate',
 ] as const
 
 export type AppIconName = (typeof APP_ICON_NAMES)[number]

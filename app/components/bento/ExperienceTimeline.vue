@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { EDUCATION_AND_LEADERSHIP } from '~~/shared/data/portfolio'
-
-const { experiences, resolveStackItems } = usePortfolioData()
+const { experiences, education, resolveStackItems } = usePortfolioData()
+const { copy } = useLocale()
 const {
   selectedExperience,
   selectedExperienceId,
   selectExperience,
   splitAchievementLead,
 } = useExperienceSelector()
+
+const { tablistRef, handleTabKeydown } = useTablistNavigation(
+  experiences,
+  exp => exp.id,
+  () => selectedExperienceId.value,
+  selectExperience,
+  'both',
+)
 </script>
 
 <template>
@@ -19,32 +26,36 @@ const {
     <div class="flex flex-col justify-between gap-2 border-b border-line pb-5 sm:flex-row sm:items-end">
       <div class="space-y-1.5">
         <div class="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-          03 / Riwayat Engineering
+          {{ copy.experience.eyebrow }}
         </div>
         <h2
           id="experience-heading"
           class="font-serif text-3xl tracking-tight text-ink sm:text-4xl"
         >
-          Pengalaman kerja &amp; rekam jejak.
+          {{ copy.experience.heading }}
         </h2>
       </div>
       <span class="font-mono text-xs text-ink-muted">
-        Pilih perusahaan untuk melihat detail peran
+        {{ copy.experience.hint }}
       </span>
     </div>
 
     <div class="grid grid-cols-1 gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:grid-cols-12">
       <div
+        ref="tablistRef"
         role="tablist"
         aria-label="Daftar pengalaman kerja"
         class="flex flex-row gap-2 overflow-x-auto pb-1 lg:col-span-4 lg:flex-col lg:overflow-visible lg:pb-0"
       >
         <button
-          v-for="exp in experiences"
+          v-for="(exp, idx) in experiences"
+          :id="`exp-tab-${exp.id}`"
           :key="exp.id"
           type="button"
           role="tab"
           :aria-selected="selectedExperienceId === exp.id"
+          :aria-controls="`exp-panel-${exp.id}`"
+          :tabindex="selectedExperienceId === exp.id ? 0 : -1"
           class="flex min-w-[210px] shrink-0 cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors lg:min-w-0 lg:w-full"
           :class="
             selectedExperienceId === exp.id
@@ -52,6 +63,7 @@ const {
               : 'border-line bg-paper text-ink-secondary hover:border-line-strong hover:bg-surface-hover'
           "
           @click="selectExperience(exp.id)"
+          @keydown="handleTabKeydown($event, idx)"
         >
           <div class="min-w-0 space-y-0.5">
             <div class="truncate text-sm font-semibold text-ink">
@@ -77,7 +89,10 @@ const {
 
       <div
         v-if="selectedExperience"
+        :id="`exp-panel-${selectedExperience.id}`"
         role="tabpanel"
+        :aria-labelledby="`exp-tab-${selectedExperience.id}`"
+        tabindex="0"
         class="flex flex-col justify-between rounded-xl border border-line bg-surface-sunken/60 p-5 sm:p-6 lg:col-span-8"
       >
         <div class="space-y-4">
@@ -140,27 +155,32 @@ const {
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <div
-        v-for="edu in EDUCATION_AND_LEADERSHIP"
-        :key="edu.degree"
-        class="rounded-xl border border-line bg-surface px-4 py-3.5"
-      >
-        <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-accent tabular-nums">
-          <span class="inline-flex items-center gap-1.5 uppercase tracking-wider">
-            <AppIcon
-              name="graduation-cap"
-              :active="true"
-              :size="13"
-            />
-            <span>{{ edu.period }}</span>
-          </span>
-        </div>
-        <div class="mt-1.5 text-sm font-semibold text-ink">
-          {{ edu.degree }}
-        </div>
-        <div class="text-xs text-ink-muted">
-          {{ edu.institution }}
+    <div class="space-y-3">
+      <div class="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
+        {{ copy.experience.educationHeading }}
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div
+          v-for="edu in education"
+          :key="edu.degree"
+          class="rounded-xl border border-line bg-surface px-4 py-3.5"
+        >
+          <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-accent tabular-nums">
+            <span class="inline-flex items-center gap-1.5 uppercase tracking-wider">
+              <AppIcon
+                name="graduation-cap"
+                :active="true"
+                :size="13"
+              />
+              <span>{{ edu.period }}</span>
+            </span>
+          </div>
+          <div class="mt-1.5 text-sm font-semibold text-ink">
+            {{ edu.degree }}
+          </div>
+          <div class="text-xs text-ink-muted">
+            {{ edu.institution }}
+          </div>
         </div>
       </div>
     </div>

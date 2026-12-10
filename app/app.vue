@@ -1,9 +1,13 @@
 <script setup lang="ts">
 const { hydratePortfolioOnInit } = usePortfolioData()
 const { registerGlobalPaletteShortcuts } = useCommandPalette()
+const { registerThemeSync } = useTheme()
+const { registerLocaleSync } = useLocale()
 
 await hydratePortfolioOnInit()
 registerGlobalPaletteShortcuts()
+registerThemeSync()
+registerLocaleSync()
 </script>
 
 <template>

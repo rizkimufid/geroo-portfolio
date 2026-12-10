@@ -1,6 +1,6 @@
 import type { PortfolioContentBundle } from './portfolio'
 
-export type AdminTabId = 'profile' | 'projects' | 'stack' | 'experience'
+export type AdminTabId = 'profile' | 'projects' | 'stack' | 'experience' | 'craft'
 
 export interface AdminLoginPayload {
   password: string
@@ -22,5 +22,12 @@ export interface CmsMediaUploadResponse {
   url: string
   filename: string
   mediaType: 'video' | 'gif' | 'image'
+  message: string
+}
+
+export interface CmsCvUploadResponse {
+  ok: boolean
+  url: string
+  filename: string
   message: string
 }

@@ -4,6 +4,7 @@ const { formattedTime, isHydrated } = useLiveClock()
 const { navigateToSection, activeSectionId } = useActiveSection()
 const { openPalette, isOpen } = useCommandPalette()
 const { shortcutLabel } = usePlatformShortcut()
+const { copy } = useLocale()
 </script>
 
 <template>
@@ -23,7 +24,14 @@ const { shortcutLabel } = usePlatformShortcut()
           <span class="uppercase tracking-[0.12em]">{{ profile.role }}</span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-muted">
+          <span
+            v-if="profile.availableForWork"
+            class="inline-flex items-center gap-1.5 rounded-full border border-status/30 bg-status-soft px-2.5 py-0.5 font-sans text-[11px] font-semibold text-status"
+          >
+            <span class="size-1.5 rounded-full bg-status" />
+            {{ copy.hero.available }}
+          </span>
           <span class="inline-flex items-center gap-1.5">
             <AppIcon
               name="map-pin"
@@ -73,7 +81,7 @@ const { shortcutLabel } = usePlatformShortcut()
           :active="activeSectionId === 'projects'"
           :size="17"
         />
-        <span>Jelajahi Studi Kasus</span>
+        <span>{{ copy.hero.exploreCaseStudies }}</span>
         <AppIcon
           name="arrow-right"
           :size="15"
@@ -91,11 +99,26 @@ const { shortcutLabel } = usePlatformShortcut()
           :size="16"
           class="text-accent"
         />
-        <span>Buka Workbench</span>
+        <span>{{ copy.hero.openWorkbench }}</span>
         <kbd class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">
           {{ shortcutLabel }}
         </kbd>
       </button>
+
+      <a
+        v-if="profile.cvUrl"
+        :href="profile.cvUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink"
+      >
+        <AppIcon
+          name="download-simple"
+          :size="16"
+          class="text-accent"
+        />
+        <span>{{ copy.hero.downloadCv }}</span>
+      </a>
     </div>
   </article>
 </template>

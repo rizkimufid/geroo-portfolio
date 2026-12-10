@@ -1,23 +1,30 @@
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_REQUESTS_PER_WINDOW = 5
+const CONTACT_WINDOW_MS = 10 * 60 * 1000
+const CONTACT_MAX_REQUESTS = 5
 
-const requestLog = new Map<string, number[]>()
+const ADMIN_LOGIN_WINDOW_MS = 10 * 60 * 1000
+const ADMIN_LOGIN_MAX_ATTEMPTS = 8
 
-export function checkContactRateLimit(
+const contactRequestLog = new Map<string, number[]>()
+const adminLoginLog = new Map<string, number[]>()
+
+function checkSlidingWindowRateLimit(
+  bucket: Map<string, number[]>,
   clientKey: string,
-  nowMs = Date.now(),
+  windowMs: number,
+  maxRequests: number,
+  nowMs: number,
 ): { allowed: boolean, retryAfterSeconds: number } {
-  const cutoff = nowMs - WINDOW_MS
-  const existing = requestLog.get(clientKey) ?? []
+  const cutoff = nowMs - windowMs
+  const existing = bucket.get(clientKey) ?? []
   const recent = existing.filter(timestamp => timestamp > cutoff)
 
-  if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
+  if (recent.length >= maxRequests) {
     const oldestInWindow = recent[0] ?? nowMs
     const retryAfterSeconds = Math.max(
       1,
-      Math.ceil((oldestInWindow + WINDOW_MS - nowMs) / 1000),
+      Math.ceil((oldestInWindow + windowMs - nowMs) / 1000),
     )
-    requestLog.set(clientKey, recent)
+    bucket.set(clientKey, recent)
     return {
       allowed: false,
       retryAfterSeconds,
@@ -25,12 +32,12 @@ export function checkContactRateLimit(
   }
 
   recent.push(nowMs)
-  requestLog.set(clientKey, recent)
+  bucket.set(clientKey, recent)
 
-  if (requestLog.size > 500) {
-    for (const [key, timestamps] of requestLog.entries()) {
+  if (bucket.size > 500) {
+    for (const [key, timestamps] of bucket.entries()) {
       if (timestamps.every(ts => ts <= cutoff)) {
-        requestLog.delete(key)
+        bucket.delete(key)
       }
     }
   }
@@ -41,6 +48,36 @@ export function checkContactRateLimit(
   }
 }
 
+export function checkContactRateLimit(
+  clientKey: string,
+  nowMs = Date.now(),
+): { allowed: boolean, retryAfterSeconds: number } {
+  return checkSlidingWindowRateLimit(
+    contactRequestLog,
+    clientKey,
+    CONTACT_WINDOW_MS,
+    CONTACT_MAX_REQUESTS,
+    nowMs,
+  )
+}
+
+export function checkAdminLoginRateLimit(
+  clientKey: string,
+  nowMs = Date.now(),
+): { allowed: boolean, retryAfterSeconds: number } {
+  return checkSlidingWindowRateLimit(
+    adminLoginLog,
+    clientKey,
+    ADMIN_LOGIN_WINDOW_MS,
+    ADMIN_LOGIN_MAX_ATTEMPTS,
+    nowMs,
+  )
+}
+
 export function resetContactRateLimiter() {
-  requestLog.clear()
+  contactRequestLog.clear()
+}
+
+export function resetAdminLoginRateLimiter() {
+  adminLoginLog.clear()
 }

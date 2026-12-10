@@ -5,27 +5,25 @@ const props = withDefaults(
   defineProps<{
     project: ProjectCaseStudy
     emphasizeFeatured?: boolean
+    colSpanClass?: string
   }>(),
   {
     emphasizeFeatured: false,
+    colSpanClass: 'lg:col-span-4',
   },
 )
 
 const { resolveStackItems } = usePortfolioData()
-const { inspectedSlug, openInspector } = useProjectInspector()
-
-const isInspected = computed(() => inspectedSlug.value === props.project.slug)
+const { copy } = useLocale()
 const resolvedStacks = computed(() => resolveStackItems(props.project.stackIds).slice(0, 5))
 </script>
 
 <template>
   <article
-    class="group flex flex-col justify-between rounded-2xl border bg-surface p-6 transition-colors duration-200 sm:p-7"
+    class="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 transition-colors duration-200 hover:border-line-strong sm:p-7"
     :class="[
-      isInspected
-        ? 'border-accent ring-1 ring-accent/25'
-        : 'border-line hover:border-line-strong',
-      props.emphasizeFeatured ? 'lg:col-span-12 lg:p-8' : 'lg:col-span-4',
+      props.colSpanClass,
+      props.emphasizeFeatured ? 'lg:p-8' : '',
     ]"
   >
     <div :class="props.emphasizeFeatured ? 'grid items-center gap-7 lg:grid-cols-12' : 'space-y-4'">
@@ -51,7 +49,12 @@ const resolvedStacks = computed(() => resolveStackItems(props.project.stackIds).
             class="font-serif tracking-tight text-ink transition-colors group-hover:text-accent"
             :class="props.emphasizeFeatured ? 'text-3xl sm:text-4xl' : 'text-2xl'"
           >
-            {{ props.project.title }}
+            <NuxtLink
+              :to="`/projects/${props.project.slug}`"
+              class="hover:underline focus-visible:rounded-sm"
+            >
+              {{ props.project.title }}
+            </NuxtLink>
           </h3>
           <p class="max-w-[56ch] text-sm leading-[1.6] text-ink-secondary">
             {{ props.project.tagline }}
@@ -100,7 +103,6 @@ const resolvedStacks = computed(() => resolveStackItems(props.project.stackIds).
               <div class="flex min-w-0 items-center gap-2">
                 <AppIcon
                   :name="node.icon"
-                  :active="isInspected"
                   :size="15"
                   class="text-accent"
                 />
@@ -134,34 +136,51 @@ const resolvedStacks = computed(() => resolveStackItems(props.project.stackIds).
       </dl>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <button
-          type="button"
-          class="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm"
-          :class="
-            isInspected
-              ? 'border-accent bg-accent text-surface'
-              : 'border-ink bg-ink text-surface hover:border-accent hover:bg-accent'
-          "
-          @click="openInspector(props.project.slug)"
-        >
-          <AppIcon
-            name="folder-notch"
-            :active="isInspected"
-            :size="15"
-          />
-          <span>{{ isInspected ? 'Sedang Dibuka' : 'Bedah Detail' }}</span>
-        </button>
-
         <NuxtLink
           :to="`/projects/${props.project.slug}`"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-sunken hover:text-accent sm:text-sm"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-surface transition-colors hover:bg-accent sm:text-sm"
         >
-          <span>Baca Penuh</span>
           <AppIcon
-            name="arrow-up-right"
+            name="book-open-text"
+            :size="15"
+          />
+          <span>{{ copy.projects.readCaseStudy }}</span>
+          <AppIcon
+            name="arrow-right"
             :size="14"
           />
         </NuxtLink>
+
+        <div class="flex items-center gap-1.5">
+          <a
+            v-if="props.project.liveUrl"
+            :href="props.project.liveUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="`Buka live preview ${props.project.title}`"
+            class="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-sunken hover:text-accent sm:min-h-[38px]"
+          >
+            <AppIcon
+              name="globe"
+              :size="15"
+            />
+            <span>{{ copy.projects.live }}</span>
+          </a>
+          <a
+            v-if="props.project.repoUrl"
+            :href="props.project.repoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="`Kode sumber ${props.project.title}`"
+            class="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-sunken hover:text-accent sm:min-h-[38px]"
+          >
+            <AppIcon
+              name="github-logo"
+              :size="15"
+            />
+            <span>{{ copy.projects.repo }}</span>
+          </a>
+        </div>
       </div>
     </div>
   </article>
