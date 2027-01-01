@@ -39,7 +39,7 @@ useFocusTrap(palettePanelRef, isOpen, {
     >
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-xs sm:items-start sm:px-4 sm:pt-[14vh]"
+        class="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-xs sm:items-start sm:px-4 sm:pt-[14vh]"
         role="dialog"
         aria-modal="true"
         aria-label="Command Palette Workbench"
@@ -48,11 +48,11 @@ useFocusTrap(palettePanelRef, isOpen, {
       >
         <div
           ref="palettePanelRef"
-          class="flex max-h-[84dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-line-strong bg-surface shadow-2xl sm:max-h-[75vh] sm:max-w-xl sm:rounded-2xl sm:border"
+          class="flex max-h-[84dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-line-strong bg-paper shadow-2xl sm:max-h-[75vh] sm:max-w-xl sm:rounded-2xl sm:border"
         >
           <div
             aria-hidden="true"
-            class="mx-auto mt-3 h-1.5 w-11 shrink-0 rounded-full bg-line-strong sm:hidden"
+            class="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden"
           />
           <div class="flex items-center gap-3 border-b border-line px-4 py-3.5">
             <AppIcon
@@ -64,7 +64,7 @@ useFocusTrap(palettePanelRef, isOpen, {
             <label
               for="command-palette-input"
               class="sr-only"
-            >Cari perintah, studi kasus, atau teknologi</label>
+            >{{ copy.command.placeholder }}</label>
             <input
               id="command-palette-input"
               ref="searchInputRef"
@@ -81,7 +81,7 @@ useFocusTrap(palettePanelRef, isOpen, {
             >
             <button
               type="button"
-              class="min-h-[44px] min-w-[44px] cursor-pointer rounded border border-line bg-surface-sunken px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:text-ink sm:min-h-0 sm:min-w-0 sm:px-2 sm:py-0.5"
+              class="min-h-[44px] min-w-[44px] cursor-pointer rounded-md border border-line bg-surface-sunken px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:text-ink sm:min-h-0 sm:min-w-0 sm:px-2 sm:py-0.5"
               @click="closePalette"
             >
               ESC
@@ -100,8 +100,8 @@ useFocusTrap(palettePanelRef, isOpen, {
               :key="group.group"
               class="mb-2 last:mb-0"
             >
-              <div class="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] text-ink-faint">
-                {{ group.group }}
+              <div class="px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                {{ copy.command.groups[group.group] }}
               </div>
 
               <button
@@ -111,11 +111,11 @@ useFocusTrap(palettePanelRef, isOpen, {
                 type="button"
                 role="option"
                 :aria-selected="entry.flatIndex === activeIndex"
-                class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors"
+                class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors"
                 :class="
                   entry.flatIndex === activeIndex
-                    ? 'bg-accent-soft text-ink'
-                    : 'text-ink-secondary hover:bg-surface-sunken'
+                    ? 'bg-surface-hover text-ink'
+                    : 'text-ink-secondary hover:bg-surface'
                 "
                 @mouseenter="setActiveIndex(entry.flatIndex)"
                 @click="executeItem(entry.item)"
@@ -147,13 +147,13 @@ useFocusTrap(palettePanelRef, isOpen, {
                 <div class="flex shrink-0 items-center gap-2">
                   <span
                     v-if="entry.item.isActive"
-                    class="rounded-full bg-status-soft px-2 py-0.5 font-mono text-[10px] font-medium text-status"
+                    class="rounded-full bg-status-soft px-2.5 py-0.5 font-mono text-xs font-medium text-status"
                   >
-                    Aktif
+                    {{ copy.command.activeBadge }}
                   </span>
                   <span
                     v-if="entry.item.badge"
-                    class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-muted"
+                    class="rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs text-ink-muted"
                   >
                     {{ entry.item.badge }}
                   </span>
@@ -181,14 +181,14 @@ useFocusTrap(palettePanelRef, isOpen, {
             </p>
             <button
               type="button"
-              class="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface-sunken px-3.5 py-2 text-xs font-medium text-ink hover:border-line-strong sm:min-h-0 sm:px-3 sm:py-1.5"
+              class="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong bg-surface-sunken px-3.5 py-2 text-xs font-medium text-ink hover:border-accent sm:min-h-0 sm:px-3 sm:py-1.5"
               @click="query = ''"
             >
               {{ copy.command.resetSearch }}
             </button>
           </div>
 
-          <div class="flex items-center justify-between border-t border-line bg-surface-sunken/70 px-4 py-2 font-mono text-[11px] text-ink-muted">
+          <div class="flex items-center justify-between border-t border-line bg-surface-sunken/70 px-4 py-2.5 font-mono text-xs text-ink-muted">
             <span>{{ copy.command.navHint }}</span>
             <span
               aria-live="polite"

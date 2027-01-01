@@ -1,6 +1,7 @@
 import {
   createDefaultPortfolioBundle,
   DEFAULT_EDUCATION_HIGHLIGHTS,
+  DEFAULT_PERSONAL_ABOUT,
   NAV_SECTIONS,
 } from '~~/shared/data/portfolio'
 import type {
@@ -16,6 +17,7 @@ export function usePortfolioData() {
   const isLoaded = useState<boolean>('cms:portfolio-loaded', () => false)
 
   const profile = computed(() => bundle.value.profile)
+  const personal = computed(() => bundle.value.personal ?? DEFAULT_PERSONAL_ABOUT)
   const stackLayers = computed(() => bundle.value.stackLayers)
   const stackItems = computed(() => bundle.value.stackItems)
   const projects = computed(() => bundle.value.projects)
@@ -100,6 +102,7 @@ export function usePortfolioData() {
     bundle: readonly(bundle),
     isLoaded: readonly(isLoaded),
     profile,
+    personal,
     navSections: NAV_SECTIONS,
     stackLayers,
     stackItems,

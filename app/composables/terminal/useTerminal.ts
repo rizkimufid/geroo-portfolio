@@ -64,7 +64,7 @@ export function useTerminal() {
       {
         id: createLineId(),
         tone: 'input',
-        prefix: `${profile.value.handle}@workbench:~$`,
+        prefix: `${profile.value.handle}@wb:~$`,
         text: raw,
       },
     ]

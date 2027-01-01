@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
 
   const urls = [
     { loc: `${origin}/`, priority: '1.0', changefreq: 'weekly' },
+    { loc: `${origin}/about`, priority: '0.8', changefreq: 'monthly' },
     ...bundle.projects.map(project => ({
       loc: `${origin}/projects/${project.slug}`,
       priority: project.featured ? '0.9' : '0.8',

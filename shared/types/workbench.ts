@@ -47,7 +47,7 @@ export interface TerminalActionHandlers {
   readonly onGotoProject: (slug: string) => boolean
   readonly onFilterStack: (query: string) => { matched: boolean; label: string }
   readonly onResetFilter: () => void
-  readonly onNavigateSection: (sectionId: SectionId) => void
+  readonly onNavigateSection: (sectionId: SectionId | 'stack' | 'philosophy') => void
   readonly onCopyEmail: () => Promise<boolean>
   readonly onToggleTheme?: (mode?: 'light' | 'dark' | 'system') => 'light' | 'dark'
   readonly onToggleLocale?: (next?: 'id' | 'en') => 'id' | 'en'

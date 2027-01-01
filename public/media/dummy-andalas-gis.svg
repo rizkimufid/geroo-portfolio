@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#f1efea"/>
+  <rect x="44" y="44" width="712" height="412" rx="28" fill="#0f172a"/>
+  <path d="M120 340 C260 220, 420 380, 680 180" fill="none" stroke="#3b82f6" stroke-width="5" stroke-dasharray="10 10" opacity="0.7"/>
+  <circle cx="260" cy="285" r="9" fill="#60a5fa"/>
+  <circle cx="480" cy="292" r="9" fill="#60a5fa"/>
+  <circle cx="615" cy="222" r="11" fill="#ffffff"/>
+  <rect x="92" y="96" width="166" height="32" rx="16" fill="#1d4ed8"/>
+  <text x="114" y="117" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#ffffff">3D &amp; WEB GIS</text>
+  <text x="92" y="218" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800" fill="#ffffff">Andalas Petroleum</text>
+  <text x="92" y="256" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="500" fill="#cbd5e1">3D Wellbore Preview &amp; Indonesia GIS</text>
+  <text x="92" y="392" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="500" fill="#94a3b8">2024 — 2025 · Jakarta, Indonesia</text>
+</svg>

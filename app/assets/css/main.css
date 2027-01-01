@@ -3,53 +3,62 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
+  /* Expressive Human Studio Typography — zero monospace UI chrome */
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-terminal: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-paper: oklch(0.978 0.007 85);
-  --color-surface: oklch(0.994 0.003 85);
-  --color-surface-sunken: oklch(0.952 0.010 84);
-  --color-surface-hover: oklch(0.965 0.008 84);
+  /* Sunlit Daylight Paper + Royal Cobalt Studio Accent */
+  --color-paper: #fbfbf9;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f1efea;
+  --color-surface-hover: #e9e6de;
 
-  --color-ink: oklch(0.195 0.012 65);
-  --color-ink-secondary: oklch(0.335 0.013 65);
-  --color-ink-muted: oklch(0.455 0.014 65);
-  --color-ink-faint: oklch(0.495 0.012 70);
+  --color-ink: #171717;
+  --color-ink-secondary: #434340;
+  --color-ink-muted: #686660;
+  --color-ink-faint: #8a877f;
 
-  --color-line: oklch(0.882 0.012 80);
-  --color-line-strong: oklch(0.750 0.016 75);
+  --color-line: #e4e1d9;
+  --color-line-strong: #c5c0b5;
 
-  --color-accent: oklch(0.515 0.175 35);
-  --color-accent-soft: oklch(0.945 0.032 38);
-  --color-accent-ink: oklch(0.390 0.135 35);
+  --color-accent: #1d4ed8;
+  --color-accent-soft: #eef2ff;
+  --color-accent-ink: #1e40af;
 
-  --color-status: oklch(0.455 0.115 155);
-  --color-status-soft: oklch(0.942 0.030 155);
+  --color-status: #15803d;
+  --color-status-soft: #edf7f0;
+
+  --color-danger: #b91c1c;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html.dark {
-  --color-paper: oklch(0.165 0.010 65);
-  --color-surface: oklch(0.205 0.011 65);
-  --color-surface-sunken: oklch(0.145 0.009 65);
-  --color-surface-hover: oklch(0.245 0.012 65);
+  --color-paper: #121214;
+  --color-surface: #1a1a1e;
+  --color-surface-sunken: #0d0d0f;
+  --color-surface-hover: #24242a;
 
-  --color-ink: oklch(0.945 0.008 85);
-  --color-ink-secondary: oklch(0.835 0.010 80);
-  --color-ink-muted: oklch(0.715 0.012 75);
-  --color-ink-faint: oklch(0.640 0.012 75);
+  --color-ink: #f3f1ec;
+  --color-ink-secondary: #cbc8c0;
+  --color-ink-muted: #98958d;
+  --color-ink-faint: #73706a;
 
-  --color-line: oklch(0.295 0.012 68);
-  --color-line-strong: oklch(0.390 0.015 68);
+  --color-line: #2a2a31;
+  --color-line-strong: #43434d;
 
-  --color-accent: oklch(0.685 0.165 38);
-  --color-accent-soft: oklch(0.285 0.065 35);
-  --color-accent-ink: oklch(0.845 0.120 38);
+  --color-accent: #60a5fa;
+  --color-accent-soft: #172554;
+  --color-accent-ink: #bfdbfe;
 
-  --color-status: oklch(0.685 0.125 155);
-  --color-status-soft: oklch(0.265 0.055 155);
+  --color-status: #4ade80;
+  --color-status-soft: #13251a;
+
+  --color-danger: #f87171;
   color-scheme: dark;
 }
 
@@ -62,6 +71,7 @@ html.dark {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -72,27 +82,14 @@ html.dark {
   }
 
   ::selection {
-    background-color: var(--color-accent-soft);
-    color: var(--color-accent-ink);
+    background-color: var(--color-accent);
+    color: #ffffff;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
-}
-
-.paper-drafting-grid {
-  background-image:
-    linear-gradient(to right, oklch(0.882 0.012 80 / 0.42) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(0.882 0.012 80 / 0.42) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-html.dark .paper-drafting-grid {
-  background-image:
-    linear-gradient(to right, oklch(0.295 0.012 68 / 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(0.295 0.012 68 / 0.45) 1px, transparent 1px);
 }
 
 .tabular-nums {
@@ -103,9 +100,29 @@ html.dark .paper-drafting-grid {
   transition-timing-function: var(--ease-out-expo);
 }
 
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s var(--ease-out-expo),
+    transform 0.5s var(--ease-out-expo);
+}
+
+[data-reveal="visible"],
+[data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   *,

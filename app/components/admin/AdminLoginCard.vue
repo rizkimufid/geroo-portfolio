@@ -10,85 +10,96 @@ const emit = defineEmits<{
   'update:password': [value: string]
   'submit': []
 }>()
+
+const showPassword = ref(false)
 </script>
 
 <template>
-  <div class="mx-auto max-w-md rounded-2xl border border-line bg-surface p-7 sm:p-9">
-    <div class="space-y-2">
-      <div class="inline-flex items-center gap-2 rounded-full border border-line bg-surface-sunken px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
-        <AppIcon
-          name="lock"
-          :active="props.password.length > 0"
-          :size="14"
-          class="text-accent"
-        />
-        <span>CMS Admin Gate</span>
+  <div class="w-full max-w-sm space-y-5">
+    <div class="text-center">
+      <div class="font-display text-2xl font-extrabold tracking-tight text-ink">
+        geroo<span class="text-accent">.</span>
       </div>
-      <h1 class="font-serif text-3xl tracking-tight text-ink sm:text-4xl">
-        Masuk ke Admin Workbench
-      </h1>
-      <p class="text-sm leading-relaxed text-ink-secondary">
-        Kelola profil, studi kasus, tech stack, dan pengalaman langsung dari browser tanpa mengedit kode.
+      <p class="mt-1 text-xs text-ink-muted">
+        Masuk untuk mengelola konten portfolio
       </p>
     </div>
 
-    <div
-      v-if="props.isDevFallback"
-      class="mt-4 rounded-xl border border-line bg-surface-sunken px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary"
-    >
-      <strong class="font-semibold text-ink">Mode Dev Lokal:</strong>
-      <code class="ml-1 rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-accent">NUXT_ADMIN_SECRET</code>
-      belum diset, gunakan password sementara
-      <code class="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink">geroo-dev-admin</code>.
-    </div>
-
-    <form
-      class="mt-6 space-y-4"
-      @submit.prevent="emit('submit')"
-    >
-      <div>
-        <label
-          for="admin-password-input"
-          class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
-        >
-          Password Admin
-        </label>
-        <input
-          id="admin-password-input"
-          :value="props.password"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Masukkan NUXT_ADMIN_SECRET"
-          class="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-ink focus:outline-none"
-          @input="emit('update:password', ($event.target as HTMLInputElement).value)"
-        >
+    <BaseCard padding="lg">
+      <div
+        v-if="props.isDevFallback"
+        class="mb-4 rounded-xl border border-line bg-surface-sunken px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary"
+      >
+        Password dev lokal:
+        <code class="rounded bg-surface px-1 py-0.5 font-semibold text-ink">geroo-dev-admin</code>
       </div>
 
-      <p
-        v-if="props.errorMessage"
-        role="alert"
-        class="flex items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft px-3.5 py-2.5 text-xs font-medium text-accent-ink"
+      <form
+        class="space-y-4"
+        @submit.prevent="emit('submit')"
       >
-        <AppIcon
-          name="warning-circle"
-          :active="true"
-          :size="16"
-        />
-        <span>{{ props.errorMessage }}</span>
-      </p>
+        <div>
+          <label
+            for="admin-password-input"
+            class="block text-xs font-medium text-ink-secondary"
+          >
+            Password Admin
+          </label>
+          <div class="relative mt-1.5">
+            <input
+              id="admin-password-input"
+              :value="props.password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              placeholder="Masukkan password admin"
+              class="h-10 w-full rounded-xl border border-line bg-surface pr-16 pl-3.5 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+              @input="emit('update:password', ($event.target as HTMLInputElement).value)"
+            >
+            <button
+              type="button"
+              class="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium text-ink-muted hover:text-ink"
+              @click="showPassword = !showPassword"
+            >
+              {{ showPassword ? 'Tutup' : 'Lihat' }}
+            </button>
+          </div>
+        </div>
 
-      <button
-        type="submit"
-        :disabled="props.submitting"
-        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-surface transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+        <p
+          v-if="props.errorMessage"
+          role="alert"
+          class="flex items-center gap-2 rounded-xl border border-danger/35 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger"
+        >
+          <AppIcon
+            name="warning-circle"
+            :active="true"
+            :size="15"
+          />
+          <span>{{ props.errorMessage }}</span>
+        </p>
+
+        <BaseButton
+          type="submit"
+          variant="primary"
+          block
+          :disabled="props.submitting"
+        >
+          {{ props.submitting ? 'Memverifikasi...' : 'Masuk' }}
+        </BaseButton>
+      </form>
+    </BaseCard>
+
+    <div class="text-center">
+      <NuxtLink
+        to="/"
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
       >
         <AppIcon
-          name="lock"
-          :active="props.submitting"
-          :size="16"
+          name="arrow-left"
+          :size="13"
         />
-        <span>{{ props.submitting ? 'Memverifikasi...' : 'Masuk ke CMS' }}</span>
-      </button>
-    </form>
+        <span>Kembali ke Portfolio</span>
+      </NuxtLink>
+    </div>
   </div>
 </template>

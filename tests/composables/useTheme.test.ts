@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DARK_THEME_COLOR,
+  LIGHT_THEME_COLOR,
+  THEME_STORAGE_KEY,
   parseStoredThemePreference,
   resolveThemeMode,
 } from '~/composables/system/useTheme'
@@ -18,5 +21,11 @@ describe('useTheme pure helpers', () => {
     expect(resolveThemeMode('dark', false)).toBe('dark')
     expect(resolveThemeMode('system', true)).toBe('dark')
     expect(resolveThemeMode('system', false)).toBe('light')
+  })
+
+  it('exports dark and light theme constants', () => {
+    expect(THEME_STORAGE_KEY).toBe('geroo:theme')
+    expect(DARK_THEME_COLOR).toBe('#121214')
+    expect(LIGHT_THEME_COLOR).toBe('#FBFBF9')
   })
 })

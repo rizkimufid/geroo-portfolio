@@ -14,115 +14,104 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="space-y-5 rounded-2xl border border-line bg-surface p-5 sm:p-8">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+  <BaseCard class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
       <div>
-        <h2 class="font-serif text-2xl text-ink">
-          Matriks Tech Stack ({{ props.draft.stackItems.length }})
+        <h2 class="text-sm font-semibold text-ink">
+          Daftar Teknologi ({{ props.draft.stackItems.length }})
         </h2>
-        <p class="mt-1 text-xs text-ink-muted sm:text-sm">
-          Klik tombol ikon untuk memilih ikon Phosphor sendiri, atau gunakan tombol <strong>Auto</strong> agar ikon dipilih otomatis dari nama &amp; layer.
+        <p class="text-xs text-ink-muted">
+          Klik ikon di sebelah kiri untuk memilih ikon Phosphor atau gunakan Auto.
         </p>
       </div>
 
-      <button
-        type="button"
-        class="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-surface hover:bg-accent sm:min-h-0"
+      <BaseButton
+        size="sm"
         @click="emit('addStack')"
       >
         <AppIcon
           name="plus"
-          :size="14"
+          :size="13"
         />
         <span>Tambah Teknologi</span>
-      </button>
+      </BaseButton>
     </div>
 
-    <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-      <div
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <BaseCard
         v-for="(item, idx) in props.draft.stackItems"
         :key="`${item.id}-${idx}`"
-        class="space-y-3 rounded-xl border border-line bg-paper p-4"
+        variant="sunken"
+        padding="sm"
+        class="space-y-2.5"
       >
         <div class="flex items-center gap-2">
           <button
             type="button"
             :title="`Ubah ikon (${item.icon})`"
             :aria-label="`Ubah ikon untuk ${item.name}`"
-            class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-accent transition-colors hover:border-accent hover:bg-accent-soft"
+            class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-accent transition-colors hover:border-accent"
             @click="emit('openIconPicker', idx)"
           >
             <AppIcon
               :name="item.icon"
               :active="true"
-              :size="18"
+              :size="16"
             />
           </button>
 
-          <input
+          <BaseInput
             v-model="item.name"
-            type="text"
             placeholder="Nama Teknologi"
-            class="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-ink focus:outline-none"
-          >
+            class="min-w-0 flex-1"
+          />
 
           <select
             v-model="item.layer"
-            aria-label="Lapisan teknologi"
-            class="rounded-lg border border-line bg-surface px-2.5 py-2 font-mono text-xs text-ink"
+            aria-label="Layer teknologi"
+            class="h-10 rounded-xl border border-line bg-surface px-2.5 text-xs text-ink focus:border-accent focus:outline-none"
           >
             <option value="frontend">
-              frontend
+              Frontend
             </option>
             <option value="backend">
-              backend
+              Backend
             </option>
             <option value="infra">
-              infra
+              Tooling
             </option>
           </select>
 
-          <button
-            type="button"
+          <BaseButton
+            variant="danger"
+            size="sm"
             aria-label="Hapus teknologi"
-            class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:text-accent"
+            class="size-10 !px-0"
             @click="emit('removeStack', idx)"
           >
             <AppIcon
               name="trash"
-              :size="15"
+              :size="14"
             />
-          </button>
+          </BaseButton>
         </div>
 
-        <div class="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
-          <span class="font-mono">Ikon: <strong class="text-ink">{{ item.icon }}</strong></span>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="cursor-pointer font-mono text-[11px] font-medium text-accent hover:underline"
-              @click="emit('autoSuggestIcon', idx)"
-            >
-              Auto-deteksi
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              class="cursor-pointer font-mono text-[11px] font-medium text-ink-secondary hover:text-ink"
-              @click="emit('openIconPicker', idx)"
-            >
-              Pilih Ikon
-            </button>
-          </div>
+        <div class="flex items-center gap-2">
+          <BaseInput
+            v-model="item.role"
+            size="sm"
+            placeholder="Peran utama teknologi ini..."
+            class="min-w-0 flex-1"
+          />
+          <BaseButton
+            variant="secondary"
+            size="sm"
+            @click="emit('autoSuggestIcon', idx)"
+          >
+            Auto ikon
+          </BaseButton>
         </div>
-
-        <textarea
-          v-model="item.role"
-          rows="2"
-          placeholder="Peran utama teknologi ini..."
-          class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-ink-secondary focus:border-ink focus:outline-none"
-        />
-      </div>
+      </BaseCard>
     </div>
-  </div>
+  </BaseCard>
 </template>

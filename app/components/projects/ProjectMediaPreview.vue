@@ -18,6 +18,55 @@ const userPaused = ref<boolean>(false)
 const prefersReducedMotion = ref<boolean>(false)
 
 let observer: IntersectionObserver | null = null
+let motionMediaQuery: MediaQueryList | null = null
+
+function teardownObserver() {
+  observer?.disconnect()
+  observer = null
+}
+
+function setupObserver(el: HTMLVideoElement) {
+  teardownObserver()
+  if (typeof IntersectionObserver !== 'undefined') {
+    observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry || !videoRef.value) {
+          return
+        }
+        if (entry.isIntersecting) {
+          if (!userPaused.value && !prefersReducedMotion.value && videoRef.value.paused) {
+            void videoRef.value.play().catch(() => {})
+          }
+        }
+        else if (!videoRef.value.paused) {
+          videoRef.value.pause()
+        }
+      },
+      { threshold: 0.2 },
+    )
+    observer.observe(el)
+  }
+  else if (!userPaused.value) {
+    void el.play().catch(() => {})
+  }
+}
+
+function handleReducedMotionChange(event: MediaQueryListEvent) {
+  prefersReducedMotion.value = event.matches
+  const el = videoRef.value
+  if (!el) {
+    return
+  }
+  if (event.matches) {
+    teardownObserver()
+    el.pause()
+    isPaused.value = true
+  }
+  else {
+    setupObserver(el)
+  }
+}
 
 function toggleVideoPlayback() {
   const el = videoRef.value
@@ -26,7 +75,7 @@ function toggleVideoPlayback() {
   }
   if (el.paused) {
     userPaused.value = false
-    void el.play()
+    void el.play().catch(() => {})
     isPaused.value = false
   }
   else {
@@ -45,8 +94,11 @@ onMounted(() => {
     return
   }
 
-  prefersReducedMotion.value = typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (typeof window.matchMedia === 'function') {
+    motionMediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    prefersReducedMotion.value = motionMediaQuery.matches
+    motionMediaQuery.addEventListener('change', handleReducedMotionChange)
+  }
 
   if (prefersReducedMotion.value) {
     el.pause()
@@ -54,34 +106,13 @@ onMounted(() => {
     return
   }
 
-  if (typeof IntersectionObserver !== 'undefined') {
-    observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0]
-        if (!entry || !videoRef.value) {
-          return
-        }
-        if (entry.isIntersecting) {
-          if (!userPaused.value && videoRef.value.paused) {
-            void videoRef.value.play().catch(() => {})
-          }
-        }
-        else if (!videoRef.value.paused) {
-          videoRef.value.pause()
-        }
-      },
-      { threshold: 0.2 },
-    )
-    observer.observe(el)
-  }
-  else {
-    void el.play().catch(() => {})
-  }
+  setupObserver(el)
 })
 
 onScopeDispose(() => {
-  observer?.disconnect()
-  observer = null
+  teardownObserver()
+  motionMediaQuery?.removeEventListener('change', handleReducedMotionChange)
+  motionMediaQuery = null
 })
 
 const badgeLabel = computed(() => {
@@ -97,7 +128,7 @@ const badgeLabel = computed(() => {
 
 <template>
   <figure class="space-y-2">
-    <div class="group/media relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-surface-sunken">
+    <div class="group/media relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-line bg-surface-sunken">
       <video
         v-if="props.media.type === 'video'"
         ref="videoRef"
@@ -120,11 +151,11 @@ const badgeLabel = computed(() => {
         class="size-full object-cover transition-transform duration-500 ease-expo group-hover/media:scale-[1.02]"
       >
 
-      <div class="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-md border border-line/80 bg-surface/90 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-ink backdrop-blur-xs">
+      <div class="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper/92 px-3 py-1 text-xs font-semibold text-ink backdrop-blur-xs">
         <AppIcon
           :name="props.media.type === 'video' ? 'film-strip' : 'image'"
           :active="true"
-          :size="12"
+          :size="13"
           class="text-accent"
         />
         <span>{{ badgeLabel }}</span>
@@ -134,20 +165,20 @@ const badgeLabel = computed(() => {
         v-if="props.media.type === 'video'"
         type="button"
         :aria-label="isPaused ? 'Putar video preview' : 'Jeda video preview'"
-        class="absolute right-2.5 bottom-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-line/80 bg-surface/90 text-ink backdrop-blur-xs transition-colors hover:border-accent hover:text-accent"
+        class="absolute right-3 bottom-3 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line-strong bg-paper/92 text-ink backdrop-blur-xs transition-colors hover:border-accent hover:text-accent"
         @click.stop="toggleVideoPlayback"
       >
         <AppIcon
           :name="isPaused ? 'play' : 'pause'"
           :active="!isPaused"
-          :size="15"
+          :size="16"
         />
       </button>
     </div>
 
     <figcaption
       v-if="props.media.caption && !props.compact"
-      class="font-mono text-xs text-ink-muted"
+      class="text-xs font-medium text-ink-muted"
     >
       {{ props.media.caption }}
     </figcaption>

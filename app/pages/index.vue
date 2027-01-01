@@ -1,29 +1,50 @@
 <script setup lang="ts">
 const { observePageSections } = useActiveSection()
-
+useGsapMotion()
 usePortfolioSeo()
 observePageSections()
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl space-y-16 px-4 pt-8 sm:space-y-20 sm:px-6 sm:pt-12 lg:px-8">
-    <section
-      id="hero"
-      aria-label="Ikhtisar & Workbench"
-      class="scroll-mt-24 grid grid-cols-1 gap-5 lg:grid-cols-12"
-    >
-      <BentoHero />
-      <TerminalWidget />
-    </section>
+  <div>
+    <BentoHero />
+
+    <ProofStrip />
+
+    <KineticRibbon />
+
+    <MotionShapeShowcase />
 
     <ProjectBentoSection />
 
-    <StackMatrix />
+    <CapabilitiesSection />
+
+    <SectionShapeDivider
+      variant="wave"
+      from-class="bg-paper"
+      to-fill="var(--color-surface-sunken)"
+    />
 
     <ExperienceTimeline />
 
-    <EngineeringPrinciples />
+    <SectionShapeDivider
+      variant="arc"
+      from-class="bg-surface-sunken"
+      to-fill="var(--color-paper)"
+    />
+
+    <CoreStackSnapshot />
+
+    <AboutSection />
+
+    <SectionShapeDivider
+      variant="notch"
+      from-class="bg-paper"
+      to-fill="var(--color-accent)"
+    />
 
     <ContactSection />
+
+    <ShapeScrollRail />
   </div>
 </template>

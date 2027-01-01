@@ -15,47 +15,55 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="space-y-6">
-    <section class="space-y-4 rounded-2xl border border-line bg-surface p-6 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+  <div class="space-y-5">
+    <BaseCard class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div>
-          <h2 class="font-serif text-2xl text-ink">
-            Prinsip Kerja &amp; Standar Engineering
+          <h2 class="text-sm font-semibold text-ink">
+            Prinsip Kerja ({{ props.draft.principles.length }})
           </h2>
-          <p class="mt-1 text-xs text-ink-muted sm:text-sm">
-            Ditampilkan pada bagian Cara Kerja &amp; Standar Kode di halaman utama.
+          <p class="text-xs text-ink-muted">
+            Ditampilkan pada bagian Cara Kerja di halaman utama.
           </p>
         </div>
 
-        <button
-          type="button"
-          class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-accent sm:min-h-0"
+        <BaseButton
+          size="sm"
           @click="emit('addPrinciple')"
         >
           <AppIcon
             name="plus"
-            :size="15"
+            :size="13"
           />
           <span>Tambah Prinsip</span>
-        </button>
+        </BaseButton>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <BaseCard
           v-for="(item, idx) in props.draft.principles"
           :key="`${item.index}-${idx}`"
-          class="space-y-3 rounded-xl border border-line bg-paper p-4"
+          variant="sunken"
+          padding="sm"
+          class="space-y-3"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="font-serif text-lg italic text-accent">
-              {{ item.index }}.
+            <span class="inline-flex items-center gap-2 text-xs font-semibold text-ink">
+              <span class="inline-flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink-muted">
+                {{ idx + 1 }}
+              </span>
+              <AppIcon
+                :name="item.icon"
+                :size="15"
+                class="text-accent"
+              />
             </span>
 
             <div class="flex items-center gap-2">
               <select
                 v-model="item.icon"
                 aria-label="Ikon prinsip"
-                class="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink"
+                class="h-8 rounded-xl border border-line bg-surface px-2.5 text-xs text-ink focus:border-accent focus:outline-none"
               >
                 <option
                   v-for="iconName in APP_ICON_NAMES"
@@ -66,85 +74,75 @@ const emit = defineEmits<{
                 </option>
               </select>
 
-              <button
+              <BaseButton
                 v-if="props.draft.principles.length > 1"
-                type="button"
+                variant="danger"
+                size="sm"
                 aria-label="Hapus prinsip"
-                class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:text-accent"
+                class="size-8 !px-0"
                 @click="emit('removePrinciple', idx)"
               >
                 <AppIcon
                   name="trash"
-                  :size="14"
+                  :size="13"
                 />
-              </button>
+              </BaseButton>
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Judul Prinsip
-            </label>
-            <input
-              v-model="item.title"
-              type="text"
-              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink focus:border-ink focus:outline-none"
-            >
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Deskripsi Singkat
-            </label>
-            <textarea
-              v-model="item.description"
-              rows="2"
-              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-ink focus:border-ink focus:outline-none"
-            />
-          </div>
-        </div>
+          <BaseInput
+            v-model="item.title"
+            label="Judul"
+          />
+          <BaseTextarea
+            v-model="item.description"
+            label="Deskripsi"
+            :rows="2"
+          />
+        </BaseCard>
       </div>
-    </section>
+    </BaseCard>
 
-    <section class="space-y-4 rounded-2xl border border-line bg-surface p-6 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+    <BaseCard class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div>
-          <h2 class="font-serif text-2xl text-ink">
-            Pendidikan, Organisasi &amp; Kepemimpinan
+          <h2 class="text-sm font-semibold text-ink">
+            Pendidikan &amp; Organisasi ({{ props.draft.education.length }})
           </h2>
-          <p class="mt-1 text-xs text-ink-muted sm:text-sm">
-            Tampil di bagian bawah Riwayat Engineering pada halaman utama.
+          <p class="text-xs text-ink-muted">
+            Tampil pada bagian Pendidikan &amp; Komunitas di halaman utama.
           </p>
         </div>
 
-        <button
-          type="button"
-          class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-accent sm:min-h-0"
+        <BaseButton
+          size="sm"
           @click="emit('addEducation')"
         >
           <AppIcon
             name="plus"
-            :size="15"
+            :size="13"
           />
           <span>Tambah Entri</span>
-        </button>
+        </BaseButton>
       </div>
 
       <div class="space-y-3">
-        <div
+        <BaseCard
           v-for="(edu, idx) in props.draft.education"
           :key="idx"
-          class="space-y-3 rounded-xl border border-line bg-paper p-4"
+          variant="sunken"
+          padding="sm"
+          class="space-y-3"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-xs font-semibold text-accent">
-              #{{ idx + 1 }} · {{ edu.period || 'Periode' }}
+            <span class="truncate text-xs font-semibold text-ink">
+              {{ edu.degree || `Entri #${idx + 1}` }}
             </span>
 
-            <button
+            <BaseButton
               v-if="props.draft.education.length > 1"
-              type="button"
-              class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-accent/40 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-ink hover:bg-accent hover:text-surface"
+              variant="danger"
+              size="sm"
               @click="emit('removeEducation', idx)"
             >
               <AppIcon
@@ -152,54 +150,30 @@ const emit = defineEmits<{
                 :size="13"
               />
               <span>Hapus</span>
-            </button>
+            </BaseButton>
           </div>
 
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Gelar / Peran
-              </label>
-              <input
-                v-model="edu.degree"
-                type="text"
-                class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
-              >
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Institusi / Organisasi
-              </label>
-              <input
-                v-model="edu.institution"
-                type="text"
-                class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
-              >
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Periode
-              </label>
-              <input
-                v-model="edu.period"
-                type="text"
-                class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 font-mono text-sm text-ink focus:border-ink focus:outline-none"
-              >
-            </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <BaseInput
+              v-model="edu.degree"
+              label="Gelar / Peran"
+            />
+            <BaseInput
+              v-model="edu.period"
+              label="Periode"
+            />
           </div>
 
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Detail Singkat
-            </label>
-            <input
-              v-model="edu.detail"
-              type="text"
-              class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
-            >
-          </div>
-        </div>
+          <BaseInput
+            v-model="edu.institution"
+            label="Institusi / Organisasi"
+          />
+          <BaseInput
+            v-model="edu.detail"
+            label="Detail Singkat"
+          />
+        </BaseCard>
       </div>
-    </section>
+    </BaseCard>
   </div>
 </template>

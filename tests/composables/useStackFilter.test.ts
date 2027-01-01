@@ -102,4 +102,65 @@ describe('useStackFilter, useProjectFilter, & useExperienceSelector', () => {
       colSpanClass: 'lg:col-span-12',
     })
   })
+
+  it('intersects category filtering with stack layer and tech filters accurately', () => {
+    const frontendByCategory = filterProjectsByCategory(PROJECT_CASE_STUDIES, 'frontend')
+    const combinedFrontendVue = computeFilteredProjects(
+      frontendByCategory,
+      STACK_ITEMS,
+      'frontend',
+      'vue',
+    )
+    expect(combinedFrontendVue.map(p => p.slug)).toEqual(['dynamic-form-ecosystem'])
+
+    const fullstackByCategory = filterProjectsByCategory(PROJECT_CASE_STUDIES, 'fullstack')
+    const combinedFullstackBackend = computeFilteredProjects(
+      fullstackByCategory,
+      STACK_ITEMS,
+      'backend',
+      null,
+    )
+    expect(combinedFullstackBackend.map(p => p.slug)).toContain('kotak-pos-system')
+    expect(combinedFullstackBackend.every(p => p.category.toLowerCase().includes('fullstack'))).toBe(true)
+
+    const emptyIntersection = computeFilteredProjects(
+      frontendByCategory,
+      STACK_ITEMS,
+      'all',
+      'elysia-bun',
+    )
+    expect(emptyIntersection).toEqual([])
+  })
+
+  it('handles resolveProjectCardLayout differences between hasAnyFilter=true and false', () => {
+    const threeProjects = PROJECT_CASE_STUDIES.slice(0, 3)
+
+    expect(resolveProjectCardLayout(0, 3, false, threeProjects)).toEqual({
+      emphasizeFeatured: true,
+      colSpanClass: 'lg:col-span-12',
+    })
+    expect(resolveProjectCardLayout(1, 3, false, threeProjects)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-6',
+    })
+
+    expect(resolveProjectCardLayout(0, 3, true, threeProjects)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-4',
+    })
+    expect(resolveProjectCardLayout(2, 3, true, threeProjects)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-4',
+    })
+
+    const fourProjects = PROJECT_CASE_STUDIES.slice(0, 4)
+    expect(resolveProjectCardLayout(0, 4, true, fourProjects)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-6',
+    })
+    expect(resolveProjectCardLayout(3, 4, true, fourProjects)).toEqual({
+      emphasizeFeatured: false,
+      colSpanClass: 'lg:col-span-6',
+    })
+  })
 })
