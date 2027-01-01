@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { isReducedMotionPreferred, loadGsapStudio } from '~/utils/gsapCore'
+
 const { profile } = usePortfolioData()
 const { isCopied, copyText } = useClipboardCopy()
-const { copy } = useLocale()
+const { copy, locale } = useLocale()
 const {
   form,
   fieldErrors,
@@ -14,107 +16,224 @@ const {
 } = useContactForm()
 
 const emailCopied = computed(() => isCopied('contact-email'))
+const sectionRef = ref<HTMLElement | null>(null)
+const burstGroupRef = ref<HTMLElement | null>(null)
+const clusterRef = ref<SVGSVGElement | null>(null)
+
+let ctx: { revert: () => void } | null = null
+let gsapInstance: typeof import('gsap').gsap | null = null
+
+async function handleCopyEmail() {
+  await copyText(profile.value.email, 'contact-email')
+  if (!gsapInstance || !burstGroupRef.value || isReducedMotionPreferred()) {
+    return
+  }
+  const bits = burstGroupRef.value.querySelectorAll<HTMLElement>('[data-burst-bit]')
+  bits.forEach((bit, idx) => {
+    const angle = (idx / bits.length) * Math.PI * 2 - Math.PI / 6
+    const dist = 36 + (idx % 2) * 14
+    gsapInstance?.fromTo(
+      bit,
+      { x: 0, y: 0, scale: 1.15, opacity: 1, rotation: 0 },
+      {
+        x: Math.cos(angle) * dist,
+        y: Math.sin(angle) * dist,
+        scale: 0.2,
+        opacity: 0,
+        rotation: idx % 2 === 0 ? 120 : -120,
+        duration: 0.65,
+        ease: 'power3.out',
+      },
+    )
+  })
+}
+
+async function initContactShapes() {
+  if (!import.meta.client || !sectionRef.value || isReducedMotionPreferred()) {
+    return
+  }
+  const studio = await loadGsapStudio()
+  if (!studio || !sectionRef.value || !clusterRef.value) {
+    return
+  }
+  const { gsap } = studio
+  gsapInstance = gsap
+
+  ctx = gsap.context(() => {
+    const pieces = clusterRef.value!.querySelectorAll<SVGElement>('[data-cluster-piece]')
+    pieces.forEach((piece, idx) => {
+      const startX = idx % 2 === 0 ? -42 : 36
+      const startY = idx < 2 ? -28 : 34
+      const startRot = idx % 2 === 0 ? -24 : 28
+      gsap.fromTo(
+        piece,
+        { x: startX, y: startY, rotation: startRot, opacity: 0.25, transformOrigin: 'center center' },
+        {
+          x: 0,
+          y: 0,
+          rotation: 0,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.value!,
+            start: 'top 90%',
+            end: 'center 55%',
+            scrub: 0.45,
+          },
+        },
+      )
+    })
+  })
+}
+
+onMounted(() => {
+  nextTick(() => {
+    void initContactShapes()
+  })
+})
+
+onScopeDispose(() => {
+  ctx?.revert()
+  ctx = null
+  gsapInstance = null
+})
 </script>
 
 <template>
   <section
     id="contact"
+    ref="sectionRef"
     aria-labelledby="contact-heading"
-    class="scroll-mt-24 grid grid-cols-1 gap-6 lg:grid-cols-12"
+    class="relative overflow-x-clip scroll-mt-20 bg-accent py-16 text-white sm:py-24"
   >
-    <div class="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:col-span-5">
-      <div class="space-y-4">
-        <div class="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-          {{ copy.contact.eyebrow }}
-        </div>
+    <!-- Scroll-scrubbed rotating geometric accent -->
+    <div
+      data-gsap-spin-scrub="-90"
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-24 -left-24 size-[320px] rounded-full border border-dashed border-white/20"
+    />
+
+    <!-- Assembling geometric cluster locked in on scroll -->
+    <svg
+      ref="clusterRef"
+      aria-hidden="true"
+      viewBox="0 0 220 220"
+      class="pointer-events-none absolute -top-8 right-6 hidden size-52 opacity-90 lg:block"
+    >
+      <path
+        data-cluster-piece
+        d="M 110 20 A 90 90 0 0 1 200 110 L 110 110 Z"
+        fill="rgba(255,255,255,0.14)"
+      />
+      <rect
+        data-cluster-piece
+        x="28"
+        y="46"
+        width="64"
+        height="26"
+        rx="13"
+        fill="rgba(255,255,255,0.2)"
+      />
+      <rect
+        data-cluster-piece
+        x="52"
+        y="126"
+        width="36"
+        height="36"
+        rx="8"
+        transform="rotate(45 70 144)"
+        fill="none"
+        stroke="rgba(255,255,255,0.38)"
+        stroke-width="3"
+      />
+      <circle
+        data-cluster-piece
+        cx="144"
+        cy="154"
+        r="24"
+        fill="none"
+        stroke="rgba(255,255,255,0.28)"
+        stroke-width="2.5"
+        stroke-dasharray="6 6"
+      />
+    </svg>
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:items-start">
+      <!-- Bold Asymmetric Left CTA -->
+      <div
+        data-gsap-reveal="left"
+        class="space-y-6 lg:col-span-5"
+      >
+        <p class="text-sm font-semibold text-white/80">
+          {{ locale === 'id' ? 'Kontak' : 'Get in Touch' }}
+        </p>
         <h2
           id="contact-heading"
-          class="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl"
+          class="font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-5xl"
         >
-          {{ copy.contact.heading }}
+          {{ locale === 'id' ? 'Yuk bangun sesuatu yang tajam.' : 'Let’s build something sharp.' }}
         </h2>
-        <p class="text-sm leading-relaxed text-ink-secondary sm:text-base">
-          {{ profile.availabilityNote }}. {{ copy.contact.copyPrompt }}
+        <p class="max-w-[40ch] text-base leading-relaxed text-white/85">
+          {{ profile.availabilityNote }}. {{ profile.responseTime }}.
         </p>
-      </div>
 
-      <div class="mt-8 space-y-4">
-        <div class="rounded-xl border border-line bg-surface-sunken p-4">
-          <div class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-            {{ copy.contact.mainChannel }}
-          </div>
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <span class="font-mono text-sm font-semibold text-ink">
-              {{ profile.email }}
+        <div class="relative flex flex-wrap items-center gap-3 pt-2">
+          <div class="relative inline-flex">
+            <span
+              ref="burstGroupRef"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 flex items-center justify-center"
+            >
+              <span
+                v-for="n in 8"
+                :key="n"
+                data-burst-bit
+                class="absolute size-2.5 opacity-0"
+                :class="n % 2 === 0 ? 'rounded-full bg-white' : 'rotate-45 rounded-[2px] bg-white/85'"
+              />
             </span>
-
             <button
               type="button"
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
-              :class="
-                emailCopied
-                  ? 'border-status bg-status-soft text-status'
-                  : 'border-line bg-surface text-ink hover:border-line-strong'
-              "
-              @click="copyText(profile.email, 'contact-email')"
+              data-gsap-magnetic="0.25"
+              class="relative z-10 inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-accent transition-opacity hover:opacity-90"
+              @click="handleCopyEmail"
             >
               <AppIcon
                 :name="emailCopied ? 'check-circle' : 'copy'"
                 :active="emailCopied"
-                :size="15"
+                :size="16"
               />
               <span aria-live="polite">
-                {{ emailCopied ? copy.contact.copied : copy.contact.copyEmail }}
+                {{ emailCopied ? copy.contact.copied : profile.email }}
               </span>
             </button>
           </div>
-          <p class="mt-2 font-mono text-[11px] text-status">
-            {{ profile.responseTime }}
-          </p>
         </div>
 
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-5 pt-2 text-sm font-semibold text-white/85">
           <a
             v-for="social in profile.socials"
             :key="social.id"
             :href="social.href"
             :target="social.href.startsWith('http') ? '_blank' : undefined"
             :rel="social.href.startsWith('http') ? 'noopener noreferrer' : undefined"
-            class="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-sunken/70 px-3.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface hover:text-ink"
+            class="inline-flex items-center gap-1 transition-colors hover:text-white"
           >
-            <AppIcon
-              :name="social.icon"
-              :size="16"
-              class="text-accent"
-            />
             <span>{{ social.label }}</span>
-            <span class="font-mono text-[11px] text-ink-faint">{{ social.handle }}</span>
-          </a>
-
-          <a
-            v-if="profile.cvUrl"
-            :href="profile.cvUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:text-accent"
-          >
             <AppIcon
-              name="download-simple"
-              :size="16"
-              class="text-accent"
+              name="arrow-up-right"
+              :size="14"
             />
-            <span>{{ copy.contact.downloadCv }}</span>
           </a>
         </div>
       </div>
-    </div>
 
-    <form
-      novalidate
-      class="rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:col-span-7"
-      @submit.prevent="submitContact"
-    >
-      <div class="space-y-5">
+      <!-- Crisp Light Contact Form Card -->
+      <form
+        data-gsap-reveal="right"
+        novalidate
+        class="space-y-4 rounded-3xl bg-white p-6 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.16)] sm:p-8 lg:col-span-7"
+        @submit.prevent="submitContact"
+      >
         <div
           aria-hidden="true"
           class="hidden"
@@ -133,7 +252,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
           <div>
             <label
               for="contact-name"
-              class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+              class="block text-xs font-semibold text-ink-secondary"
             >
               {{ copy.contact.formName }}
             </label>
@@ -143,17 +262,14 @@ const emailCopied = computed(() => isCopied('contact-email'))
               type="text"
               autocomplete="name"
               :placeholder="copy.contact.formNamePlaceholder"
-              :aria-invalid="Boolean(fieldErrors.name)"
-              :aria-describedby="fieldErrors.name ? 'err-contact-name' : undefined"
-              class="mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
-              :class="fieldErrors.name ? 'border-accent' : 'border-line focus:border-ink'"
+              class="mt-1.5 w-full rounded-xl border bg-[#f6f5f1] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#8a877f] focus:border-[#1d4ed8] focus:outline-none"
+              :class="fieldErrors.name ? 'border-[#b91c1c]' : 'border-[#e4e1d9]'"
               @blur="handleBlur('name')"
               @input="handleFieldInput('name')"
             >
             <p
               v-if="fieldErrors.name"
-              id="err-contact-name"
-              class="mt-1 text-xs font-medium text-accent-ink"
+              class="mt-1 text-xs font-medium text-[#b91c1c]"
             >
               {{ fieldErrors.name }}
             </p>
@@ -162,7 +278,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
           <div>
             <label
               for="contact-email"
-              class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+              class="block text-xs font-semibold text-ink-secondary"
             >
               {{ copy.contact.formEmail }}
             </label>
@@ -172,17 +288,14 @@ const emailCopied = computed(() => isCopied('contact-email'))
               type="email"
               autocomplete="email"
               :placeholder="copy.contact.formEmailPlaceholder"
-              :aria-invalid="Boolean(fieldErrors.email)"
-              :aria-describedby="fieldErrors.email ? 'err-contact-email' : undefined"
-              class="mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
-              :class="fieldErrors.email ? 'border-accent' : 'border-line focus:border-ink'"
+              class="mt-1.5 w-full rounded-xl border bg-[#f6f5f1] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#8a877f] focus:border-[#1d4ed8] focus:outline-none"
+              :class="fieldErrors.email ? 'border-[#b91c1c]' : 'border-[#e4e1d9]'"
               @blur="handleBlur('email')"
               @input="handleFieldInput('email')"
             >
             <p
               v-if="fieldErrors.email"
-              id="err-contact-email"
-              class="mt-1 text-xs font-medium text-accent-ink"
+              class="mt-1 text-xs font-medium text-[#b91c1c]"
             >
               {{ fieldErrors.email }}
             </p>
@@ -192,7 +305,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
         <div>
           <label
             for="contact-subject"
-            class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+            class="block text-xs font-semibold text-ink-secondary"
           >
             {{ copy.contact.formSubject }}
           </label>
@@ -201,17 +314,14 @@ const emailCopied = computed(() => isCopied('contact-email'))
             v-model="form.subject"
             type="text"
             :placeholder="copy.contact.formSubjectPlaceholder"
-            :aria-invalid="Boolean(fieldErrors.subject)"
-            :aria-describedby="fieldErrors.subject ? 'err-contact-subject' : undefined"
-            class="mt-1.5 w-full rounded-xl border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none"
-            :class="fieldErrors.subject ? 'border-accent' : 'border-line focus:border-ink'"
+            class="mt-1.5 w-full rounded-xl border bg-[#f6f5f1] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#8a877f] focus:border-[#1d4ed8] focus:outline-none"
+            :class="fieldErrors.subject ? 'border-[#b91c1c]' : 'border-[#e4e1d9]'"
             @blur="handleBlur('subject')"
             @input="handleFieldInput('subject')"
           >
           <p
             v-if="fieldErrors.subject"
-            id="err-contact-subject"
-            class="mt-1 text-xs font-medium text-accent-ink"
+            class="mt-1 text-xs font-medium text-[#b91c1c]"
           >
             {{ fieldErrors.subject }}
           </p>
@@ -220,7 +330,7 @@ const emailCopied = computed(() => isCopied('contact-email'))
         <div>
           <label
             for="contact-message"
-            class="block text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+            class="block text-xs font-semibold text-ink-secondary"
           >
             {{ copy.contact.formMessage }}
           </label>
@@ -229,17 +339,14 @@ const emailCopied = computed(() => isCopied('contact-email'))
             v-model="form.message"
             rows="4"
             :placeholder="copy.contact.formMessagePlaceholder"
-            :aria-invalid="Boolean(fieldErrors.message)"
-            :aria-describedby="fieldErrors.message ? 'err-contact-message' : undefined"
-            class="mt-1.5 w-full resize-y rounded-xl border bg-paper px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-faint focus:outline-none"
-            :class="fieldErrors.message ? 'border-accent' : 'border-line focus:border-ink'"
+            class="mt-1.5 w-full resize-y rounded-xl border bg-[#f6f5f1] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#8a877f] focus:border-[#1d4ed8] focus:outline-none"
+            :class="fieldErrors.message ? 'border-[#b91c1c]' : 'border-[#e4e1d9]'"
             @blur="handleBlur('message')"
             @input="handleFieldInput('message')"
           />
           <p
             v-if="fieldErrors.message"
-            id="err-contact-message"
-            class="mt-1 text-xs font-medium text-accent-ink"
+            class="mt-1 text-xs font-medium text-[#b91c1c]"
           >
             {{ fieldErrors.message }}
           </p>
@@ -249,51 +356,38 @@ const emailCopied = computed(() => isCopied('contact-email'))
           v-if="serverMessage"
           role="status"
           aria-live="polite"
-          class="flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed sm:text-sm"
+          class="rounded-xl border p-3.5 text-sm"
           :class="
             status === 'success'
-              ? 'border-status/40 bg-status-soft text-status'
-              : 'border-accent/40 bg-accent-soft text-accent-ink'
+              ? 'border-[#15803d]/30 bg-[#edf7f0] text-[#15803d]'
+              : 'border-[#b91c1c]/40 bg-[#fef2f2] text-[#b91c1c]'
           "
         >
-          <AppIcon
-            :name="status === 'success' ? 'check-circle' : 'warning-circle'"
-            :active="true"
-            :size="18"
-            class="mt-0.5 shrink-0"
-          />
-          <div>
-            <p class="font-medium">
-              {{ serverMessage }}
-            </p>
-            <p
-              v-if="referenceId && status === 'success'"
-              class="mt-0.5 font-mono text-xs opacity-85"
-            >
-              Ref ID: {{ referenceId }}
-            </p>
-          </div>
+          <p class="font-medium">
+            {{ serverMessage }}
+          </p>
+          <p
+            v-if="referenceId && status === 'success'"
+            class="mt-0.5 text-xs opacity-80"
+          >
+            Ref ID: {{ referenceId }}
+          </p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span class="font-mono text-[11px] text-ink-muted">
-            {{ copy.contact.validatedNote }}
-          </span>
-
+        <div class="flex justify-end pt-1">
           <button
             type="submit"
             :disabled="status === 'submitting'"
-            class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-surface transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+            class="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full bg-[#171717] px-7 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-85 disabled:opacity-50"
           >
-            <AppIcon
-              name="paper-plane"
-              :active="status === 'submitting' || status === 'success'"
-              :size="16"
-            />
             <span>{{ status === 'submitting' ? copy.contact.sendingMessage : copy.contact.sendMessage }}</span>
+            <AppIcon
+              name="arrow-right"
+              :size="15"
+            />
           </button>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   </section>
 </template>

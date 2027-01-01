@@ -3,6 +3,10 @@ import {
   autocompleteTerminalInput,
   executeTerminalInput,
 } from '~/composables/terminal/useTerminalCommands'
+import {
+  DEFAULT_PORTFOLIO_PROFILE,
+  DEFAULT_STACK_ITEMS,
+} from '~~/shared/data/portfolio'
 import type { TerminalActionHandlers } from '~~/shared/types/workbench'
 
 function createMockHandlers(overrides: Partial<TerminalActionHandlers> = {}): TerminalActionHandlers {
@@ -70,6 +74,12 @@ describe('useTerminalCommands', () => {
     const themeRes = await executeTerminalInput('theme dark', handlers)
     expect(handlers.onToggleTheme).toHaveBeenCalledWith('dark')
     expect(themeRes.lines[0]?.tone).toBe('success')
+    expect(themeRes.lines[0]?.text).toContain('Basalt')
+
+    const themeLightRes = await executeTerminalInput('theme light', handlers)
+    expect(handlers.onToggleTheme).toHaveBeenCalledWith('light')
+    expect(themeLightRes.lines[0]?.tone).toBe('success')
+    expect(themeLightRes.lines[0]?.text).toContain('Chalk')
 
     const themeBad = await executeTerminalInput('theme neon', handlers)
     expect(themeBad.lines[0]?.tone).toBe('error')
@@ -81,5 +91,29 @@ describe('useTerminalCommands', () => {
 
     const langBad = await executeTerminalInput('lang jp', handlers)
     expect(langBad.lines[0]?.tone).toBe('error')
+  })
+
+  it('uses dynamic-form-ecosystem fallback when project list is empty', async () => {
+    const handlers = createMockHandlers()
+    const emptyContext = {
+      profile: DEFAULT_PORTFOLIO_PROFILE,
+      projects: [],
+      stackItems: DEFAULT_STACK_ITEMS,
+    }
+
+    const projectsEmpty = await executeTerminalInput('projects', handlers, emptyContext)
+    const projectsText = projectsEmpty.lines.map(l => l.text).join('\n')
+    expect(projectsText).toContain('dynamic-form-ecosystem')
+    expect(projectsText).not.toContain('karya-design-system')
+
+    const inspectEmpty = await executeTerminalInput('inspect', handlers, emptyContext)
+    expect(inspectEmpty.lines[0]?.tone).toBe('error')
+    expect(inspectEmpty.lines[0]?.text).toContain('dynamic-form-ecosystem')
+    expect(inspectEmpty.lines[0]?.text).not.toContain('karya-design-system')
+
+    const gotoEmpty = await executeTerminalInput('goto', handlers, emptyContext)
+    expect(gotoEmpty.lines[0]?.tone).toBe('error')
+    expect(gotoEmpty.lines[0]?.text).toContain('dynamic-form-ecosystem')
+    expect(gotoEmpty.lines[0]?.text).not.toContain('karya-design-system')
   })
 })

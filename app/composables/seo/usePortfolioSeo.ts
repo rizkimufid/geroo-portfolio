@@ -1,26 +1,50 @@
 import type { ProjectCaseStudy } from '~~/shared/types/portfolio'
 
-export function usePortfolioSeo(project?: MaybeRefOrGetter<ProjectCaseStudy | undefined>) {
-  const { profile } = usePortfolioData()
-  const { locale } = useLocale()
+export function usePortfolioSeo(
+  project?: MaybeRefOrGetter<ProjectCaseStudy | undefined>,
+  pageMode: 'home' | 'about' | 'articles' | 'project' = 'home',
+) {
+  const { profile, personal } = usePortfolioData()
+  const { locale, copy } = useLocale()
   const requestUrl = useRequestURL()
   const resolvedProject = computed(() => toValue(project))
 
   const origin = computed(() => requestUrl.origin || 'https://geroo.dev')
   const canonicalUrl = computed(() => `${origin.value}${requestUrl.pathname}`)
-  const ogImageUrl = computed(() => `${origin.value}/og-image.png`)
+  const ogImageUrl = computed(() => {
+    if (pageMode === 'about' && personal.value.portraitUrl) {
+      return personal.value.portraitUrl.startsWith('http')
+        ? personal.value.portraitUrl
+        : `${origin.value}${personal.value.portraitUrl}`
+    }
+    return `${origin.value}/og-image.png`
+  })
 
-  const pageTitle = computed(() =>
-    resolvedProject.value
-      ? `${resolvedProject.value.title} — Studi Kasus | ${profile.value.name}`
-      : `${profile.value.name} — ${profile.value.role}`,
-  )
+  const pageTitle = computed(() => {
+    if (resolvedProject.value) {
+      return `${resolvedProject.value.title} — ${copy.value.caseStudy.seoSuffix} | ${profile.value.name}`
+    }
+    if (pageMode === 'about') {
+      return `${copy.value.about.seoTitle} — ${profile.value.name} | ${profile.value.role}`
+    }
+    if (pageMode === 'articles') {
+      return `${copy.value.articles.seoTitle} — ${profile.value.name} | ${profile.value.role}`
+    }
+    return `${profile.value.name} — ${profile.value.role}`
+  })
 
-  const pageDescription = computed(() =>
-    resolvedProject.value
-      ? `${resolvedProject.value.tagline} ${resolvedProject.value.problem}`
-      : profile.value.summary,
-  )
+  const pageDescription = computed(() => {
+    if (resolvedProject.value) {
+      return `${resolvedProject.value.tagline} ${resolvedProject.value.problem}`
+    }
+    if (pageMode === 'about') {
+      return personal.value.intro
+    }
+    if (pageMode === 'articles') {
+      return copy.value.articles.intro
+    }
+    return profile.value.summary
+  })
 
   useSeoMeta({
     title: pageTitle,
@@ -42,6 +66,27 @@ export function usePortfolioSeo(project?: MaybeRefOrGetter<ProjectCaseStudy | un
   })
 
   const structuredData = computed(() => {
+    if (pageMode === 'about') {
+      return JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        'mainEntity': {
+          '@type': 'Person',
+          'name': profile.value.name,
+          'jobTitle': profile.value.role,
+          'description': personal.value.intro,
+          'image': ogImageUrl.value,
+          'address': {
+            '@type': 'PostalAddress',
+            'addressLocality': profile.value.location,
+          },
+          'sameAs': profile.value.socials
+            .filter(item => item.href.startsWith('http'))
+            .map(item => item.href),
+        },
+      })
+    }
+
     if (resolvedProject.value) {
       return JSON.stringify({
         '@context': 'https://schema.org',

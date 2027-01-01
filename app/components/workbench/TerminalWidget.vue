@@ -1,5 +1,19 @@
 <script setup lang="ts">
+const props = withDefaults(
+  defineProps<{
+    closable?: boolean
+  }>(),
+  {
+    closable: false,
+  },
+)
+
+const emit = defineEmits<{
+  close: []
+}>()
+
 const { profile } = usePortfolioData()
+const { copy, locale } = useLocale()
 const {
   lines,
   quickCommands,
@@ -39,64 +53,77 @@ watch(
 </script>
 
 <template>
-  <aside
-    aria-label="Terminal Workbench Interaktif"
-    class="flex flex-col justify-between rounded-2xl border bg-surface-sunken p-5 transition-colors duration-200 sm:p-6 lg:col-span-5"
-    :class="isFocused ? 'border-ink/40 ring-1 ring-ink/10' : 'border-line'"
+  <BaseCard
+    padding="none"
+    class="overflow-hidden transition-colors duration-200"
+    :class="isFocused ? 'border-accent ring-2 ring-accent/15' : 'border-line'"
     @click="focusTerminalInput"
   >
-    <div class="space-y-3">
-      <div class="flex items-center justify-between gap-2 border-b border-line pb-3">
-        <div class="flex items-center gap-2">
-          <AppIcon
-            name="terminal-window"
-            :active="isFocused"
-            :size="18"
-            :class="isFocused ? 'text-accent' : 'text-ink-secondary'"
-          />
-          <span class="font-mono text-xs font-semibold tracking-tight text-ink">
-            workbench.cli
-          </span>
+    <!-- Window Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-sunken/70 px-5 py-3.5">
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="size-2.5 rounded-full bg-line-strong" />
+          <span class="size-2.5 rounded-full bg-line-strong" />
+          <span class="size-2.5 rounded-full bg-line-strong" />
         </div>
-        <span class="rounded border border-line bg-surface px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-          {{ isFocused ? 'active · tab complete' : 'klik untuk ketik' }}
+        <span class="font-terminal text-xs font-semibold text-ink">
+          workbench.cli
         </span>
       </div>
 
-      <div
-        class="flex flex-wrap items-center gap-1.5"
-        role="toolbar"
-        aria-label="Pintasan perintah terminal"
-      >
+      <div class="flex items-center gap-2">
+        <BaseBadge
+          :tone="isFocused ? 'accent' : 'neutral'"
+          :dot="isFocused"
+        >
+          {{ isFocused ? (locale === 'id' ? 'Aktif · Tab autocomplete' : 'Active · Tab autocomplete') : (locale === 'id' ? 'Klik untuk ketik' : 'Click to type') }}
+        </BaseBadge>
+
         <button
-          v-for="chip in quickCommands"
-          :key="chip.id"
+          v-if="props.closable"
           type="button"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs transition-colors"
-          :class="
-            activeQuickChip === chip.id
-              ? 'border-accent bg-accent-soft font-medium text-accent-ink'
-              : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
-          "
-          @click.stop="runCommand(chip.command)"
+          aria-label="Tutup workbench.cli"
+          class="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+          @click.stop="emit('close')"
         >
           <AppIcon
-            :name="chip.icon"
-            :active="activeQuickChip === chip.id"
+            name="x"
             :size="13"
-            :class="activeQuickChip === chip.id ? 'text-accent' : 'text-ink-faint'"
           />
-          <span>{{ chip.label }}</span>
         </button>
       </div>
     </div>
 
+    <!-- Quick Commands -->
+    <div
+      class="flex flex-wrap items-center gap-1.5 border-b border-line px-5 py-3"
+      role="toolbar"
+      aria-label="Pintasan perintah terminal"
+    >
+      <button
+        v-for="chip in quickCommands"
+        :key="chip.id"
+        type="button"
+        class="font-terminal inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors"
+        :class="
+          activeQuickChip === chip.id
+            ? 'border-accent bg-accent text-white dark:text-[#0b0f19]'
+            : 'border-line bg-surface-sunken text-ink-secondary hover:border-line-strong hover:text-ink'
+        "
+        @click.stop="runCommand(chip.command)"
+      >
+        <span>{{ chip.label }}</span>
+      </button>
+    </div>
+
+    <!-- Output Log -->
     <div
       ref="logViewportRef"
       role="log"
       aria-live="polite"
       aria-relevant="additions"
-      class="my-4 h-56 overflow-y-auto rounded-xl border border-line bg-surface p-3.5 font-mono text-xs leading-relaxed sm:h-64"
+      class="font-terminal h-60 overflow-y-auto bg-surface p-5 text-xs leading-relaxed"
     >
       <div
         v-for="line in lines"
@@ -109,15 +136,15 @@ watch(
         </template>
         <span
           v-else-if="line.tone === 'accent'"
-          class="font-semibold text-ink"
+          class="font-semibold text-accent"
         >{{ line.text }}</span>
         <span
           v-else-if="line.tone === 'success'"
-          class="font-medium text-status"
+          class="font-semibold text-status"
         >{{ line.text }}</span>
         <span
           v-else-if="line.tone === 'error'"
-          class="font-medium text-accent"
+          class="font-medium text-danger"
         >{{ line.text }}</span>
         <span
           v-else-if="line.tone === 'system'"
@@ -130,11 +157,12 @@ watch(
       </div>
     </div>
 
+    <!-- Prompt Input -->
     <form
-      class="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2"
+      class="flex items-center gap-2.5 border-t border-line bg-surface-sunken/50 px-5 py-3"
       @submit.prevent="runCommand()"
     >
-      <span class="shrink-0 font-mono text-xs font-semibold text-accent">
+      <span class="font-terminal shrink-0 text-xs font-semibold text-accent">
         {{ profile.handle }}@wb:~$
       </span>
       <label
@@ -148,23 +176,24 @@ watch(
         type="text"
         autocomplete="off"
         spellcheck="false"
-        placeholder="ketik help, stack, inspect..."
-        class="w-full bg-transparent font-mono text-xs text-ink placeholder:text-ink-faint focus:outline-none"
+        :placeholder="copy.playground.terminalPlaceholder"
+        class="font-terminal w-full bg-transparent text-xs text-ink placeholder:text-ink-faint focus:outline-none"
         @focus="setFocused(true)"
         @blur="setFocused(false)"
         @keydown="handleInputKeydown"
       >
-      <button
+      <BaseButton
         type="submit"
+        size="sm"
         aria-label="Jalankan perintah"
-        class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink"
+        class="size-8 !px-0"
       >
         <AppIcon
           name="key-return"
           :active="currentInput.trim().length > 0"
-          :size="15"
+          :size="14"
         />
-      </button>
+      </BaseButton>
     </form>
-  </aside>
+  </BaseCard>
 </template>

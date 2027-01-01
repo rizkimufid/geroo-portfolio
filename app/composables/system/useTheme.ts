@@ -2,8 +2,8 @@ export type ThemePreference = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
 
 export const THEME_STORAGE_KEY = 'geroo:theme'
-export const LIGHT_THEME_COLOR = '#FAF8F4'
-export const DARK_THEME_COLOR = '#141311'
+export const LIGHT_THEME_COLOR = '#FBFBF9'
+export const DARK_THEME_COLOR = '#121214'
 
 export function parseStoredThemePreference(raw: string | null | undefined): ThemePreference {
   if (raw === 'light' || raw === 'dark' || raw === 'system') {
@@ -42,7 +42,7 @@ function applyThemeToDocument(resolved: ResolvedTheme) {
 }
 
 export function useTheme() {
-  const preference = useState<ThemePreference>('system:theme-preference', () => 'system')
+  const preference = useState<ThemePreference>('system:theme-preference', () => 'light')
   const systemPrefersDark = useState<boolean>('system:prefers-dark', () => false)
 
   const resolvedTheme = computed<ResolvedTheme>(() =>
@@ -82,10 +82,11 @@ export function useTheme() {
 
     onMounted(() => {
       try {
-        preference.value = parseStoredThemePreference(localStorage.getItem(THEME_STORAGE_KEY))
+        const stored = localStorage.getItem(THEME_STORAGE_KEY)
+        preference.value = stored ? parseStoredThemePreference(stored) : 'light'
       }
       catch {
-        preference.value = 'system'
+        preference.value = 'light'
       }
 
       if (typeof window.matchMedia === 'function') {

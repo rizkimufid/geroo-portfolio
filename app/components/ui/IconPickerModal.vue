@@ -49,7 +49,7 @@ useFocusTrap(modalPanelRef, () => props.open, {
             />
             <div class="flex items-center justify-between gap-3">
               <div>
-                <h2 class="font-serif text-2xl text-ink">
+                <h2 class="font-display text-2xl font-bold text-ink">
                   Pilih Ikon Stack
                 </h2>
                 <p class="text-xs text-ink-muted">

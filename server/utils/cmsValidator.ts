@@ -5,6 +5,8 @@ import type {
   EducationHighlight,
   EngineeringPrinciple,
   ExperienceItem,
+  PersonalAboutContent,
+  PersonalPhoto,
   PortfolioContentBundle,
   ProjectCaseStudy,
   ProjectMedia,
@@ -12,7 +14,11 @@ import type {
   StackItem,
   StackLayer,
 } from '~~/shared/types/portfolio'
-import { DEFAULT_EDUCATION_HIGHLIGHTS, DEFAULT_STACK_LAYERS } from '~~/shared/data/portfolio'
+import {
+  DEFAULT_EDUCATION_HIGHLIGHTS,
+  DEFAULT_PERSONAL_ABOUT,
+  DEFAULT_STACK_LAYERS,
+} from '~~/shared/data/portfolio'
 import { sanitizePlainText } from './contactValidator'
 
 const VALID_ICONS = new Set<string>(APP_ICON_NAMES)
@@ -81,6 +87,66 @@ function cleanProjectMedia(raw: unknown, fallbackAlt: string): ProjectMedia | un
     poster: cleanUrl(record.poster),
     alt: cleanStr(record.alt, 140) || fallbackAlt,
     caption: cleanStr(record.caption, 180) || undefined,
+  }
+}
+
+function cleanPhotoList(
+  raw: unknown,
+  maxItems: number,
+  fallbackPrefix: string,
+): PersonalPhoto[] {
+  if (!Array.isArray(raw)) {
+    return []
+  }
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item, idx) => {
+      const src = cleanUrl(item.src)
+      if (!src) {
+        return null
+      }
+      const photo: PersonalPhoto = {
+        id: cleanSlug(item.id, `photo-${idx + 1}`),
+        src,
+        alt: cleanStr(item.alt, 140) || `${fallbackPrefix} ${idx + 1}`,
+        caption: cleanStr(item.caption, 180) || undefined,
+        tag: cleanStr(item.tag, 40) || undefined,
+      }
+      return photo
+    })
+    .filter((item): item is PersonalPhoto => item !== null)
+    .slice(0, maxItems)
+}
+
+function cleanPersonalAbout(raw: unknown): PersonalAboutContent {
+  if (!raw || typeof raw !== 'object') {
+    return structuredClone(DEFAULT_PERSONAL_ABOUT)
+  }
+  const record = raw as Record<string, unknown>
+
+  const storyParagraphs = Array.isArray(record.storyParagraphs)
+    ? record.storyParagraphs
+        .map(item => cleanStr(item, 800))
+        .filter(Boolean)
+        .slice(0, 8)
+    : [...DEFAULT_PERSONAL_ABOUT.storyParagraphs]
+
+  const interests = Array.isArray(record.interests)
+    ? record.interests
+        .map(item => cleanStr(item, 50))
+        .filter(Boolean)
+        .slice(0, 12)
+    : []
+
+  return {
+    headline: cleanStr(record.headline, 120) || DEFAULT_PERSONAL_ABOUT.headline,
+    intro: cleanStr(record.intro, 320) || DEFAULT_PERSONAL_ABOUT.intro,
+    storyParagraphs,
+    portraitUrl: cleanUrl(record.portraitUrl),
+    portraitAlt: cleanStr(record.portraitAlt, 140) || undefined,
+    portraitCaption: cleanStr(record.portraitCaption, 180) || undefined,
+    interests,
+    gallery: cleanPhotoList(record.gallery, 30, 'Foto personal'),
   }
 }
 
@@ -235,6 +301,7 @@ export function validateAndSanitizePortfolioBundle(input: unknown): {
       stackIds: Array.isArray(item.stackIds)
         ? item.stackIds.map(s => cleanSlug(s, '')).filter(Boolean)
         : [],
+      photos: cleanPhotoList(item.photos, 12, 'Dokumentasi pengalaman'),
     }))
 
   const rawPrinciples = Array.isArray(root.principles) ? root.principles : []
@@ -281,6 +348,7 @@ export function validateAndSanitizePortfolioBundle(input: unknown): {
       socials,
     },
     stackLayers: DEFAULT_STACK_LAYERS,
+    personal: cleanPersonalAbout(root.personal),
     stackItems,
     projects,
     experiences,

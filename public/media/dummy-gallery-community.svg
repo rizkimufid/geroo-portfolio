@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#f1efea"/>
+  <rect x="48" y="48" width="704" height="504" rx="30" fill="#ffffff" stroke="#e4e1d9" stroke-width="2"/>
+  <rect x="96" y="100" width="150" height="32" rx="16" fill="#eef2ff"/>
+  <text x="116" y="121" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">KOMUNITAS</text>
+  <text x="96" y="290" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800" fill="#171717">UKM-IT Cybernetix</text>
+  <text x="96" y="336" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" fill="#686660">Workshop &amp; dokumentasi kegiatan</text>
+  <text x="96" y="480" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="500" fill="#8a877f">2022 — 2024 · Padang, Indonesia</text>
+</svg>

@@ -1,10 +1,13 @@
 import type { AdminTabId, CmsSaveResponse } from '~~/shared/types/cms'
 import type { AppIconName } from '~~/shared/types/icons'
+import { DEFAULT_PERSONAL_ABOUT } from '~~/shared/data/portfolio'
 import type {
   ArchitectureNode,
   EducationHighlight,
   EngineeringPrinciple,
   ExperienceItem,
+  PersonalAboutContent,
+  PersonalPhoto,
   PortfolioContentBundle,
   PortfolioProfile,
   ProjectCaseStudy,
@@ -22,6 +25,11 @@ export interface EditablePortfolioDraft {
   profile: Mutable<Omit<PortfolioProfile, 'socials'>> & {
     socials: Mutable<SocialLink>[]
   }
+  personal: Mutable<Omit<PersonalAboutContent, 'storyParagraphs' | 'interests' | 'gallery'>> & {
+    storyParagraphs: string[]
+    interests: string[]
+    gallery: Mutable<PersonalPhoto>[]
+  }
   stackLayers: readonly StackLayerMeta[]
   stackItems: Mutable<StackItem>[]
   projects: (Mutable<
@@ -33,9 +41,10 @@ export interface EditablePortfolioDraft {
     metrics: Mutable<ProjectMetric>[]
     media?: Mutable<ProjectMedia>
   })[]
-  experiences: (Mutable<Omit<ExperienceItem, 'achievements' | 'stackIds'>> & {
+  experiences: (Mutable<Omit<ExperienceItem, 'achievements' | 'stackIds' | 'photos'>> & {
     achievements: string[]
     stackIds: string[]
+    photos: Mutable<PersonalPhoto>[]
   })[]
   principles: Mutable<EngineeringPrinciple>[]
   education: Mutable<EducationHighlight>[]
@@ -43,7 +52,25 @@ export interface EditablePortfolioDraft {
 }
 
 function cloneBundleToDraft(source: PortfolioContentBundle): EditablePortfolioDraft {
-  return JSON.parse(JSON.stringify(source)) as EditablePortfolioDraft
+  const cloned = JSON.parse(JSON.stringify(source)) as EditablePortfolioDraft
+  if (!cloned.personal) {
+    cloned.personal = JSON.parse(JSON.stringify(DEFAULT_PERSONAL_ABOUT))
+  }
+  if (!Array.isArray(cloned.personal.storyParagraphs)) {
+    cloned.personal.storyParagraphs = [...DEFAULT_PERSONAL_ABOUT.storyParagraphs]
+  }
+  if (!Array.isArray(cloned.personal.interests)) {
+    cloned.personal.interests = []
+  }
+  if (!Array.isArray(cloned.personal.gallery)) {
+    cloned.personal.gallery = []
+  }
+  for (const exp of cloned.experiences) {
+    if (!Array.isArray(exp.photos)) {
+      exp.photos = []
+    }
+  }
+  return cloned
 }
 
 export function useCmsEditor() {
@@ -346,6 +373,7 @@ export function useCmsEditor() {
       summary: 'Ringkasan tanggung jawab utama Anda pada peran ini.',
       achievements: ['Pencapaian terukur pertama Anda.'],
       stackIds: ['vue-nuxt', 'typescript'],
+      photos: [],
     })
   }
 
@@ -377,6 +405,56 @@ export function useCmsEditor() {
 
   function removeAchievement(expIndex: number, achIndex: number) {
     draft.value.experiences[expIndex]?.achievements.splice(achIndex, 1)
+  }
+
+  async function uploadAndAddExperiencePhoto(expIndex: number, file: File) {
+    const target = draft.value.experiences[expIndex]
+    if (!target || target.photos.length >= 12) {
+      return
+    }
+    const uploaded = await uploadProjectMedia(file)
+    if (!uploaded) {
+      return
+    }
+    target.photos.push({
+      id: `exp-photo-${Date.now().toString(36)}`,
+      src: uploaded.url,
+      alt: `Dokumentasi ${target.company}`,
+      caption: '',
+      tag: '',
+    })
+  }
+
+  function addManualExperiencePhoto(expIndex: number) {
+    const target = draft.value.experiences[expIndex]
+    if (!target || target.photos.length >= 12) {
+      return
+    }
+    target.photos.push({
+      id: `exp-photo-${Date.now().toString(36)}`,
+      src: '',
+      alt: `Dokumentasi ${target.company}`,
+      caption: '',
+      tag: '',
+    })
+  }
+
+  async function requestRemoveExperiencePhoto(expIndex: number, photoIndex: number) {
+    const target = draft.value.experiences[expIndex]
+    if (!target?.photos[photoIndex]) {
+      return
+    }
+    const ok = await confirm({
+      title: 'Hapus Foto Dokumentasi?',
+      description: `Foto ini akan dilepas dari pengalaman "${target.company}" pada draf CMS.`,
+      confirmLabel: 'Ya, Hapus',
+      cancelLabel: 'Batal',
+      tone: 'danger',
+      icon: 'trash',
+    })
+    if (ok) {
+      target.photos.splice(photoIndex, 1)
+    }
   }
 
   function addPrinciple() {
@@ -449,6 +527,112 @@ export function useCmsEditor() {
   function clearCvUrl() {
     draft.value.profile.cvUrl = undefined
     clearCvFeedback()
+  }
+
+  async function uploadAndAttachPortrait(file: File) {
+    const uploaded = await uploadProjectMedia(file)
+    if (!uploaded) {
+      return
+    }
+    draft.value.personal.portraitUrl = uploaded.url
+    if (!draft.value.personal.portraitAlt) {
+      draft.value.personal.portraitAlt = `Foto ${draft.value.profile.name}`
+    }
+  }
+
+  async function requestClearPortrait() {
+    if (!draft.value.personal.portraitUrl) {
+      return
+    }
+    const ok = await confirm({
+      title: 'Lepas Foto Portrait?',
+      description: 'Tautan foto portrait akan dilepas dari halaman /about pada draf CMS.',
+      confirmLabel: 'Ya, Lepas Foto',
+      cancelLabel: 'Batal',
+      tone: 'danger',
+      icon: 'trash',
+    })
+    if (ok) {
+      draft.value.personal.portraitUrl = undefined
+      clearUploadFeedback()
+    }
+  }
+
+  function addStoryParagraph() {
+    draft.value.personal.storyParagraphs.push('')
+  }
+
+  function removeStoryParagraph(index: number) {
+    draft.value.personal.storyParagraphs.splice(index, 1)
+  }
+
+  function addPersonalInterest(raw: string) {
+    const cleaned = raw.trim()
+    if (!cleaned || draft.value.personal.interests.includes(cleaned)) {
+      return
+    }
+    draft.value.personal.interests.push(cleaned)
+  }
+
+  function removePersonalInterest(index: number) {
+    draft.value.personal.interests.splice(index, 1)
+  }
+
+  async function uploadAndAddGalleryPhoto(file: File) {
+    const uploaded = await uploadProjectMedia(file)
+    if (!uploaded) {
+      return
+    }
+    draft.value.personal.gallery.push({
+      id: `photo-${Date.now().toString(36)}`,
+      src: uploaded.url,
+      alt: `Foto ${draft.value.profile.name} ${draft.value.personal.gallery.length + 1}`,
+      caption: '',
+      tag: '',
+    })
+  }
+
+  function addManualGalleryPhoto() {
+    draft.value.personal.gallery.push({
+      id: `photo-${Date.now().toString(36)}`,
+      src: '',
+      alt: `Foto personal ${draft.value.personal.gallery.length + 1}`,
+      caption: '',
+      tag: '',
+    })
+  }
+
+  async function requestRemoveGalleryPhoto(index: number) {
+    const target = draft.value.personal.gallery[index]
+    if (!target) {
+      return
+    }
+    const ok = await confirm({
+      title: 'Hapus Foto dari Galeri?',
+      description: 'Foto ini akan dihapus dari draf galeri halaman /about.',
+      confirmLabel: 'Ya, Hapus',
+      cancelLabel: 'Batal',
+      tone: 'danger',
+      icon: 'trash',
+    })
+    if (ok) {
+      draft.value.personal.gallery.splice(index, 1)
+    }
+  }
+
+  function moveGalleryPhoto(index: number, direction: -1 | 1) {
+    const list = draft.value.personal.gallery
+    const nextIndex = index + direction
+    if (nextIndex < 0 || nextIndex >= list.length) {
+      return
+    }
+    const current = list[index]
+    const target = list[nextIndex]
+    if (!current || !target) {
+      return
+    }
+    list[index] = target
+    list[nextIndex] = current
   }
 
   async function saveDraft() {
@@ -561,6 +745,9 @@ export function useCmsEditor() {
     requestRemoveExperience,
     addAchievement,
     removeAchievement,
+    uploadAndAddExperiencePhoto,
+    addManualExperiencePhoto,
+    requestRemoveExperiencePhoto,
     addPrinciple,
     requestRemovePrinciple,
     addEducation,
@@ -570,6 +757,16 @@ export function useCmsEditor() {
     cvUploadSuccess,
     uploadAndAttachCv,
     clearCvUrl,
+    uploadAndAttachPortrait,
+    requestClearPortrait,
+    addStoryParagraph,
+    removeStoryParagraph,
+    addPersonalInterest,
+    removePersonalInterest,
+    uploadAndAddGalleryPhoto,
+    addManualGalleryPhoto,
+    requestRemoveGalleryPhoto,
+    moveGalleryPhoto,
     saveDraft,
     resetToDefault,
     requestResetToDefault,

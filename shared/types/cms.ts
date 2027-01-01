@@ -1,6 +1,6 @@
 import type { PortfolioContentBundle } from './portfolio'
 
-export type AdminTabId = 'profile' | 'projects' | 'stack' | 'experience' | 'craft'
+export type AdminTabId = 'profile' | 'personal' | 'projects' | 'stack' | 'experience' | 'craft'
 
 export interface AdminLoginPayload {
   password: string

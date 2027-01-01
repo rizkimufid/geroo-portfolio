@@ -181,7 +181,7 @@ export async function executeTerminalInput(
           })),
           {
             tone: 'system',
-            text: `Tip: ketik "inspect ${context.projects[0]?.slug ?? 'karya-design-system'}" atau tekan Tab.`,
+            text: `Tip: ketik "inspect ${context.projects[0]?.slug ?? 'dynamic-form-ecosystem'}" atau tekan Tab.`,
           },
         ],
       }
@@ -192,7 +192,7 @@ export async function executeTerminalInput(
           lines: [
             {
               tone: 'error',
-              text: `Masukkan slug proyek. Contoh: inspect ${context.projects[0]?.slug ?? 'karya-design-system'}`,
+              text: `Masukkan slug proyek. Contoh: inspect ${context.projects[0]?.slug ?? 'dynamic-form-ecosystem'}`,
             },
           ],
         }
@@ -224,7 +224,7 @@ export async function executeTerminalInput(
           lines: [
             {
               tone: 'error',
-              text: `Masukkan slug proyek. Contoh: goto ${context.projects[0]?.slug ?? 'karya-design-system'}`,
+              text: `Masukkan slug proyek. Contoh: goto ${context.projects[0]?.slug ?? 'dynamic-form-ecosystem'}`,
             },
           ],
         }
@@ -376,7 +376,7 @@ export async function executeTerminalInput(
         lines: [
           {
             tone: 'success',
-            text: `Tema tampilan aktif: ${applied === 'dark' ? 'Dark Mode (Drafting Slate)' : 'Light Mode (Swiss Paper)'}.`,
+            text: `Tema tampilan aktif: ${applied === 'dark' ? 'Dark Mode (Basalt)' : 'Light Mode (Chalk)'}.`,
           },
         ],
       }

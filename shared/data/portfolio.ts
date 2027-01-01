@@ -3,6 +3,7 @@ import type {
   EngineeringPrinciple,
   ExperienceItem,
   NavSectionItem,
+  PersonalAboutContent,
   PortfolioContentBundle,
   PortfolioProfile,
   ProjectCaseStudy,
@@ -11,11 +12,13 @@ import type {
 } from '../types/portfolio'
 
 export const NAV_SECTIONS: readonly NavSectionItem[] = [
-  { id: 'hero', label: 'Ikhtisar', href: '#hero', icon: 'compass' },
-  { id: 'projects', label: 'Studi Kasus', href: '#projects', icon: 'folder-notch' },
-  { id: 'stack', label: 'Stack & Craft', href: '#stack', icon: 'stack' },
-  { id: 'experience', label: 'Pengalaman', href: '#experience', icon: 'briefcase' },
-  { id: 'contact', label: 'Kontak', href: '#contact', icon: 'paper-plane' },
+  { id: 'hero', label: 'Home', href: '#hero', icon: 'house' },
+  { id: 'how-i-build', label: 'Process', href: '#how-i-build', icon: 'layout' },
+  { id: 'projects', label: 'Works', href: '#projects', icon: 'folder-notch' },
+  { id: 'experience', label: 'Experience', href: '#experience', icon: 'briefcase' },
+  { id: 'contact', label: 'Contact', href: '#contact', icon: 'paper-plane' },
+  { id: 'about', label: 'About', href: '/about', icon: 'compass' },
+  { id: 'articles', label: 'Articles', href: '/articles', icon: 'book-open-text' },
 ] as const
 
 export const DEFAULT_EDUCATION_HIGHLIGHTS: readonly EducationHighlight[] = [
@@ -50,7 +53,7 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfile = {
   headlineItalic: 'dinamis & presisi',
   headlineTail: 'yang cepat dipindai dan siap produksi.',
   summary:
-    'Frontend Developer yang fokus pada Micro Frontend, Dynamic Form Builder, NPM Package, dan antarmuka modern — dengan kemampuan fullstack praktis untuk membangun produk utuh.',
+    'Berbasis di Padang, membangun antarmuka enterprise sejak 2024 serta sistem fullstack dengan ElysiaJS, Bun, dan Nitro.',
   currentFocus:
     'Dynamic Form Builder (JSON Schema), Micro Frontend, NPM versioned package, serta antarmuka Vue, React, dan Angular.',
   location: 'Padang, Indonesia',
@@ -224,7 +227,7 @@ export const DEFAULT_PROJECT_CASE_STUDIES: readonly ProjectCaseStudy[] = [
     slug: 'dynamic-form-ecosystem',
     indexLabel: '01',
     title: 'Dynamic Form Builder & Micro Frontend',
-    tagline: 'Ekosistem form builder JSON Schema, micro frontend, & NPM package terversi di PT. Skyworx Indonesia.',
+    tagline: 'Ekosistem form builder JSON Schema & micro frontend lintas Vue, React, Angular.',
     category: 'Frontend · Skyworx Indonesia',
     year: '2025 — 2026',
     role: 'Frontend Developer',
@@ -454,7 +457,7 @@ export const DEFAULT_PROJECT_CASE_STUDIES: readonly ProjectCaseStudy[] = [
       {
         title: 'Scannable UI + Progressive Disclosure',
         rationale:
-          'Halaman utama fokus pada angka & jangkar visual, sementara studi kasus mendalam tersedia di Inspector Sheet.',
+          'Halaman utama menampilkan ringkasan terukur & pratinjau interaktif, sementara bedah arsitektur lengkap dimuat di halaman studi kasus.',
       },
       {
         title: 'Built-in JSON CMS + Dialog Konfirmasi',
@@ -592,7 +595,7 @@ export const DEFAULT_ENGINEERING_PRINCIPLES: readonly EngineeringPrinciple[] = [
     index: 'III',
     icon: 'lightning',
     title: 'Cepat Dipindai & Responsif',
-    description: 'Hierarki visual jelas, bottom sheet nyaman di mobile, dan SSR mulus.',
+    description: 'Hierarki visual jelas, navigasi mobile nyaman, dan rendering SSR cepat.',
   },
   {
     index: 'IV',
@@ -602,9 +605,22 @@ export const DEFAULT_ENGINEERING_PRINCIPLES: readonly EngineeringPrinciple[] = [
   },
 ] as const
 
+export const DEFAULT_PERSONAL_ABOUT: PersonalAboutContent = {
+  headline: 'Di luar baris kode dan antarmuka.',
+  intro:
+    'Lulusan Teknik Informatika UPI YPTK Padang yang aktif di komunitas teknologi dan senang merancang produk web yang rapi, cepat, serta mudah dirawat.',
+  storyParagraphs: [
+    'Perjalanan saya dimulai dari bangku kuliah Teknik Informatika di Universitas Putra Indonesia YPTK Padang, di mana skripsi saya berfokus pada penerapan algoritma K-Nearest Neighbor untuk prediksi penjualan obat.',
+    'Selama kuliah, saya aktif memimpin pengembangan web dan workshop teknis di UKM-IT Cybernetix sebagai Chairman serta mengajar kelas Web Design, UI/UX, Java, PHP, dan Flutter di Forum Studi Informatika.',
+  ],
+  interests: [],
+  gallery: [],
+} as const
+
 export function createDefaultPortfolioBundle(): PortfolioContentBundle {
   return {
     profile: structuredClone(DEFAULT_PORTFOLIO_PROFILE),
+    personal: structuredClone(DEFAULT_PERSONAL_ABOUT),
     stackLayers: structuredClone(DEFAULT_STACK_LAYERS),
     stackItems: structuredClone(DEFAULT_STACK_ITEMS),
     projects: structuredClone(DEFAULT_PROJECT_CASE_STUDIES),

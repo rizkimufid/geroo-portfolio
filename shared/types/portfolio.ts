@@ -2,7 +2,7 @@ import type { AppIconName } from './icons'
 
 export type StackLayer = 'frontend' | 'backend' | 'infra'
 
-export type SectionId = 'hero' | 'projects' | 'stack' | 'experience' | 'contact'
+export type SectionId = 'hero' | 'how-i-build' | 'projects' | 'experience' | 'about' | 'articles' | 'playground' | 'contact'
 
 export interface NavSectionItem {
   readonly id: SectionId
@@ -91,6 +91,7 @@ export interface ExperienceItem {
   readonly summary: string
   readonly achievements: readonly string[]
   readonly stackIds: readonly string[]
+  readonly photos?: readonly PersonalPhoto[]
 }
 
 export interface EngineeringPrinciple {
@@ -135,8 +136,28 @@ export interface PortfolioProfile {
   readonly socials: readonly SocialLink[]
 }
 
+export interface PersonalPhoto {
+  readonly id: string
+  readonly src: string
+  readonly alt: string
+  readonly caption?: string
+  readonly tag?: string
+}
+
+export interface PersonalAboutContent {
+  readonly headline: string
+  readonly intro: string
+  readonly storyParagraphs: readonly string[]
+  readonly portraitUrl?: string
+  readonly portraitAlt?: string
+  readonly portraitCaption?: string
+  readonly interests: readonly string[]
+  readonly gallery: readonly PersonalPhoto[]
+}
+
 export interface PortfolioContentBundle {
   readonly profile: PortfolioProfile
+  readonly personal?: PersonalAboutContent
   readonly stackLayers: readonly StackLayerMeta[]
   readonly stackItems: readonly StackItem[]
   readonly projects: readonly ProjectCaseStudy[]

@@ -35,7 +35,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#FAF8F4' },
+        { name: 'theme-color', content: '#FBFBF9' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -44,13 +44,13 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
         },
       ],
       script: [
         {
           key: 'theme-init',
-          innerHTML: "(function(){try{var k=localStorage.getItem('geroo:theme');var d=k==='dark'||((!k||k==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark');var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content','#141311');}}catch(e){}})()",
+          innerHTML: "(function(){try{var k=localStorage.getItem('geroo:theme');var dark=k==='dark';document.documentElement.classList.toggle('dark',dark);var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content',dark?'#121214':'#FBFBF9');}catch(e){}})()",
           tagPosition: 'head',
         },
       ],
